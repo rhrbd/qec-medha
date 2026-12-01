@@ -131,6 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <!-- RESULTS -->
 <section data-p="res" class="hide">
 <div class="card"><div class="ttl"><h2>Result publication</h2><button class="btn sm alt sp" type="button" onclick="pubCard()">Reload</button></div><div id="pubbox"><p class="note">Loading...</p></div></div>
+<div class="card" id="ircard"><div class="ttl"><h2>Integrity review (online exam)</h2><button class="btn sm alt sp" type="button" onclick="irCard()">Reload</button></div><div id="irbox"><p class="note">Loading...</p></div></div>
 <div class="card" id="dashcard"><div class="ttl"><h2>Student dashboard</h2><button class="btn sm alt sp" type="button" onclick="dashCard()">Reload</button></div><p class="note" style="margin:-6px 0 6px">What every student sees after login: notices, the exam card and how much of the result. Saved changes reach students at their next refresh (within 3 minutes). The result itself is never shown before <b>Publish</b>.</p><div id="dashbox"><p class="note">Loading...</p></div></div>
 <div class="card"><div class="ttl"><h2>Final result sheet (management)</h2></div><div id="frbox"><p class="note">Loading...</p></div></div>
 <div class="card"><div class="ttl"><h2>Grade sheet &amp; merit list</h2></div><p class="note">Per class, BV + EV, online + offline together. Students never see these.</p>
@@ -217,7 +218,7 @@ ROLE=j.role;if(!quiet)keep('qadm2',k);$('#login').classList.add('hide');$('#app'
 $('#who').textContent=isAdm()?'ADMIN':(ROLE==='controller'?'EXAM CONTROLLER':'VIEWER');$('#who').classList.remove('hide');$$('.adm').forEach(e=>e.classList.toggle('hide',!isAdm()));$$('.ex').forEach(e=>e.classList.toggle('hide',!isEx()));
 META=await call('meta');buildSegs();show('home')}
 function show(t){$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('main>section').forEach(s=>s.classList.toggle('hide',s.dataset.p!==t));window.scrollTo(0,0);$('#msgbox').innerHTML='';
-if(t==='home')home();if(t==='exam')loadExamSet();if(t==='off')offline();if(t==='res'){setGroup('#resset','Results');pubCard();dashCard()}if(t==='logs'){logs();rxList()}if(t==='stu'){lateCard();setTimeout(()=>{const q=$('#sr');if(q&&!q.value&&matchMedia('(hover:hover)').matches)q.focus()},50)}if(t==='sms')smsPage();if(t==='more')more()}
+if(t==='home')home();if(t==='exam')loadExamSet();if(t==='off')offline();if(t==='res'){setGroup('#resset','Results');pubCard();irCard();dashCard()}if(t==='logs'){logs();rxList()}if(t==='stu'){lateCard();setTimeout(()=>{const q=$('#sr');if(q&&!q.value&&matchMedia('(hover:hover)').matches)q.focus()},50)}if(t==='sms')smsPage();if(t==='more')more()}
 $$('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 // ---------------- home
 async function home(){const el=$('[data-p="home"]');el.innerHTML='<div class="card"><p class="note">Loading...</p></div>';const j=await call('status');if(!j.ok){msg(el,j);return}
@@ -300,6 +301,30 @@ $('#rgo').onclick=async()=>{const r=$('#rr').value.trim();if(!r)return;if(!await
 async function more(){if(isAdm()){setGroup('#safeset','Safety');const j=await call('pinlock');if(j.ok)$('#pl').value=j.value}}
 $('#plsv').onclick=async()=>{const v=$('#pl').value;if(!await sure('Change the wrong-PIN lock?',v==='off'?'Off: wrong PINs are only refused, nobody is ever locked.':'After 5 wrong PINs the roll waits '+v+' minutes.'))return;const r=await call('pinlock',{value:v,sure:1},$('#plsv'));msg($('#plmsg'),r)};
 $('#tres').onclick=async()=>{const j=await call('results',{},$('#tres'));toast(j.message||'Done')};
+// ---------------- integrity review (online): withheld / cleared, invigilator remarks
+let IRJ=null;
+function irPill(st){return '<span class="pill '+(/^Cleared/.test(st)?'ok':/default/.test(st)?'warn':/^Withheld/.test(st)?'bad':'')+'">'+esc(st||'-')+'</span>'}
+async function irCard(){const el=$('#irbox');if(!el)return;el.innerHTML='<p class="note">Loading...</p>';const j=await call('integrity');if(!j.ok){msg(el,j);return}IRJ=j;
+let h='<p class="note">'+esc(j.ruleTxt)+'. Change the minutes / limit in <b>Result rules</b> below. Marks are kept; a withheld student gets no merit position and the dashboard shows only <b>Result Withheld</b> with the reason.</p>'+
+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><span class="pill bad">Withheld '+j.counts.withheld+'</span><span class="pill warn">Awaiting invigilator '+j.counts.pending+'</span><span class="pill ok">Cleared '+j.counts.cleared+'</span></div>';
+h+='<div class="tw" style="max-height:55vh"><table><tr><th>Class</th><th>Roll</th><th>Student</th><th>Total</th><th>Time</th><th>Left page</th><th>Rule</th><th>Status</th><th>Invigilator remarks</th></tr>'+
+(j.rows.length?j.rows.map((o,i)=>'<tr data-ir="'+i+'" style="cursor:'+(j.edit?'pointer':'default')+'"><td>'+esc(o.cls)+'</td><td><b>'+esc(o.roll)+'</b></td><td>'+esc(o.name)+'</td><td>'+esc(o.total)+'</td><td>'+esc(o.used)+'</td><td>'+esc(o.sw)+'</td><td>'+esc(o.rule)+'</td><td>'+irPill(o.state)+'</td><td>'+esc(o.rem)+'</td></tr>').join(''):'<tr><td colspan="9">No student is flagged.</td></tr>')+'</table></div>';
+h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm alt" type="button" id="irpdf">Download PDF</button>'+(j.edit?'<button class="btn sm alt" type="button" id="iradd">Add a roll (invigilator report)</button>':'')+'</div><div id="iredit"></div>';
+if(j.edit)h+='<p class="note" style="margin-top:6px">Tap a row to write the invigilator\'s remarks and decision. Decision: <b>Rule decides</b> (time rule = withheld until decided, page rule = withheld) · <b>Withheld</b> · <b>Cleared</b> (normal result).</p>';
+el.innerHTML=h;
+$('#irpdf').onclick=()=>report('integrity');
+if(j.edit){el.querySelectorAll('tr[data-ir]').forEach(tr=>tr.onclick=()=>irEdit(IRJ.rows[+tr.dataset.ir]));const a=$('#iradd');if(a)a.onclick=()=>irEdit(null)}}
+function irEdit(o){const box=$('#iredit');const n=!o;o=o||{roll:'',name:'',rule:'',ev:'',state:'',rem:'',dec:'',why:''};
+box.innerHTML='<div class="q" style="border-color:var(--plum);margin-top:10px"><div class="top"><b>'+(n?'Invigilator report: new roll':esc(o.roll)+' · '+esc(o.name))+'</b></div>'+
+(n?'':'<p class="note">'+esc(o.rule)+': '+esc(o.ev)+'<br>Now: '+esc(o.state)+(o.base?' · marks alone: '+esc(o.base):'')+'</p>')+
+'<div class="grid2">'+(n?'<div><label>Exam Roll</label><input id="irr" inputmode="numeric"></div>':'')+'<div><label>Decision</label><select id="ird"><option value="">Rule decides</option><option'+(o.dec==='Withheld'?' selected':'')+'>Withheld</option><option'+(o.dec==='Cleared'?' selected':'')+'>Cleared</option></select></div></div>'+
+'<label>Invigilator remarks (academy only)</label><input id="irm" maxlength="500" value="'+esc(o.rem)+'">'+
+'<label>Reason shown to the student (optional; empty = automatic reason)</label><input id="irw" maxlength="300" value="'+esc(o.whyM||'')+'" placeholder="'+esc(n?'Automatic: withheld after the invigilator\'s review':(o.why||''))+'">'+
+'<button class="btn w" type="button" id="irsv">Save</button><div id="irmsg"></div></div>';
+box.scrollIntoView({behavior:'smooth',block:'nearest'});
+$('#irsv').onclick=async()=>{const roll=n?$('#irr').value.trim():o.roll;if(!roll){toast('Type an Exam Roll');return}const d=$('#ird').value;
+if(!await sure('Save the decision for '+roll+'?',(d||'Rule decides')+(d==='Withheld'?': the student sees Result Withheld with the reason after Publish.':d==='Cleared'?': the student gets the normal result and merit position.':'.')))return;
+const r=await call('integritySet',{roll:roll,dec:d,rem:$('#irm').value,why:$('#irw').value,sure:1},$('#irsv'));msg($('#irmsg'),r);if(r.ok)setTimeout(irCard,600)}}
 // ---------------- Final Review login (exam team)
 async function rvCard(){const el=$('#rvbox');if(!el)return;el.innerHTML='<p class="note">Loading...</p>';const j=await call('review',{sure:1});if(!j.ok){msg(el,j);return}
 el.innerHTML='<p class="note">Opens the REAL paper of any class exactly as a student sees it (pick class + BV/EV). Unlimited attempts, never counted for any student; attempts appear in the hidden tab Exam Demo Log. Keep this login inside the exam team.</p>'+

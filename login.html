@@ -283,6 +283,7 @@ function resultCard(){const r=data&&data.result;if(!r)return '';const s=data.stu
 const pub=r.at?'<p class="rnote">Published on '+nw(fmtD(r.at))+'</p>':'';
 const head=(h,sub)=>'<div class="rhead"><span class="eb"><i></i>Result Published</span><h2>'+h+'</h2><p class="who">'+esc(s.name||'')+' · Roll '+nw(s.roll||'')+(r.cls?' · Class '+esc(r.cls):'')+'</p>'+(sub||'')+'</div>';
 if(!r.ready)return '<section class="card rcard">'+head('Medha Onneshon 2026 Result')+'<div class="rbody"><p class="rmsg">Your result is not ready yet. Please check again a little later or call the helpline.</p>'+pub+'</div></section>';
+if(r.withheld)return '<section class="card rcard">'+head('Medha Onneshon 2026 Result','<div class="rstats"><div class="rst fail"><div class="k">Status</div><div class="v">Result Withheld</div></div></div>')+'<div class="rbody"><div class="rlbl">Reason</div><p class="rmsg">'+esc(r.reason||'Your result has been withheld after the integrity review of the online exam.')+'</p><p class="rmsg">Marks and merit position are not shown. For any query, please contact QEC Academy.</p>'+pub+'</div></section>';
 if(r.absent)return '<section class="card rcard">'+head('Medha Onneshon 2026 Result','<div class="rstats"><div class="rst"><div class="k">Status</div><div class="v">Absent</div></div></div>')+'<div class="rbody"><p class="rmsg">No exam was recorded for this Exam Roll.</p>'+pub+'</div></section>';
 const hasM=r.total!==undefined&&r.total!==null;const f=r.full||{b:25,e:25,m:25};const tf=r.tfull||(f.b+f.e+f.m);
 let st='';
