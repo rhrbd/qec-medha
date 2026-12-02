@@ -88,7 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 
 <section class="login card" id="login">
 <div class="ttl"><h2>Sign in</h2></div>
-<p class="note">Admin key = full control. Exam Controller key = all exam settings + questions (every change is confirmed). Viewer key = read only. Keys are in the private tab <b>Admin Access</b> of the master sheet.</p>
+<p class="note">Admin key = full control. Exam Controller key = all exam settings + questions (every change is confirmed). Viewer key = read only. Result Checker key = read only + student credentials and preview. Keys are in the private tab <b>Admin Access</b> of the master sheet.</p>
 <label for="key">Key</label><input id="key" type="password" autocomplete="off" spellcheck="false" autocapitalize="off">
 <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)"><input id="rem" type="checkbox" style="width:auto"> Keep me signed in on this phone</label>
 <button class="btn w" id="go" type="button">Sign in</button><div id="lmsg"></div></section>
@@ -131,6 +131,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <!-- RESULTS -->
 <section data-p="res" class="hide">
 <div class="card"><div class="ttl"><h2>Result publication</h2><button class="btn sm alt sp" type="button" onclick="pubCard()">Reload</button></div><div id="pubbox"><p class="note">Loading...</p></div></div>
+<div class="card stf" id="credcard"><div class="ttl"><h2>Student credentials &amp; preview</h2><button class="btn sm alt sp" type="button" onclick="credCard()">Reload</button></div><div id="credbox"><p class="note">Loading...</p></div></div>
+<div class="card" id="schcard"><div class="ttl"><h2>Scholarship policy</h2><button class="btn sm alt sp" type="button" onclick="schCard()">Reload</button></div><div id="schbox"><p class="note">Loading...</p></div></div>
+<div class="card ex" id="rsmscard"><div class="ttl"><h2>Result SMS</h2><button class="btn sm alt sp" type="button" onclick="rsmsCard()">Reload</button></div><div id="rsmsbox"><p class="note">Loading...</p></div></div>
 <div class="card" id="ircard"><div class="ttl"><h2>Integrity review (online exam)</h2><button class="btn sm alt sp" type="button" onclick="irCard()">Reload</button></div><div id="irbox"><p class="note">Loading...</p></div></div>
 <div class="card" id="dashcard"><div class="ttl"><h2>Student dashboard</h2><button class="btn sm alt sp" type="button" onclick="dashCard()">Reload</button></div><p class="note" style="margin:-6px 0 6px">What every student sees after login: notices, the exam card and how much of the result. Saved changes reach students at their next refresh (within 3 minutes). The result itself is never shown before <b>Publish</b>.</p><div id="dashbox"><p class="note">Loading...</p></div></div>
 <div class="card"><div class="ttl"><h2>Final result sheet (management)</h2></div><div id="frbox"><p class="note">Loading...</p></div></div>
@@ -215,10 +218,10 @@ function kept(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)}c
 function signout(m){KEY='';ROLE='';keep('qadm2',null);$('#app').classList.add('hide');$('#nav').classList.add('hide');$('#who').classList.add('hide');$('#login').classList.remove('hide');if(m)$('#lmsg').innerHTML='<div class="msg bad">'+esc(m)+'</div>'}
 async function signin(k,quiet){KEY=k;const j=await call('me');if(!j.ok){KEY='';if(!quiet)$('#lmsg').innerHTML='<div class="msg bad">'+esc(j.message||'Wrong key.')+'</div>';return}
 ROLE=j.role;if(!quiet)keep('qadm2',k);$('#login').classList.add('hide');$('#app').classList.remove('hide');$('#nav').classList.remove('hide');
-$('#who').textContent=isAdm()?'ADMIN':(ROLE==='controller'?'EXAM CONTROLLER':'VIEWER');$('#who').classList.remove('hide');$$('.adm').forEach(e=>e.classList.toggle('hide',!isAdm()));$$('.ex').forEach(e=>e.classList.toggle('hide',!isEx()));
+$('#who').textContent=isAdm()?'ADMIN':(ROLE==='controller'?'EXAM CONTROLLER':(ROLE==='checker'?'RESULT CHECKER':'VIEWER'));$('#who').classList.remove('hide');$$('.adm').forEach(e=>e.classList.toggle('hide',!isAdm()));$$('.ex').forEach(e=>e.classList.toggle('hide',!isEx()));$$('.stf').forEach(e=>e.classList.toggle('hide',!(isEx()||ROLE==='checker')));
 META=await call('meta');buildSegs();show('home')}
 function show(t){$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('main>section').forEach(s=>s.classList.toggle('hide',s.dataset.p!==t));window.scrollTo(0,0);$('#msgbox').innerHTML='';
-if(t==='home')home();if(t==='exam')loadExamSet();if(t==='off')offline();if(t==='res'){setGroup('#resset','Results');pubCard();irCard();dashCard()}if(t==='logs'){logs();rxList()}if(t==='stu'){lateCard();setTimeout(()=>{const q=$('#sr');if(q&&!q.value&&matchMedia('(hover:hover)').matches)q.focus()},50)}if(t==='sms')smsPage();if(t==='more')more()}
+if(t==='home')home();if(t==='exam')loadExamSet();if(t==='off')offline();if(t==='res'){setGroup('#resset','Results');pubCard();credCard();schCard();if(isEx())rsmsCard();irCard();dashCard()}if(t==='logs'){logs();rxList()}if(t==='stu'){lateCard();setTimeout(()=>{const q=$('#sr');if(q&&!q.value&&matchMedia('(hover:hover)').matches)q.focus()},50)}if(t==='sms')smsPage();if(t==='more')more()}
 $$('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 // ---------------- home
 async function home(){const el=$('[data-p="home"]');el.innerHTML='<div class="card"><p class="note">Loading...</p></div>';const j=await call('status');if(!j.ok){msg(el,j);return}
@@ -406,12 +409,12 @@ ta('dn1','Notice (before results are published)','Shown at the top of every dash
 ta('dn2','Message after results are published','Shown above the result once published. Empty = no message.',c.notice2,'e.g. Congratulations to all participants! Prize-giving details will follow.')+
 ta('drx','Message for re-exam / late-exam students','Shown inside their exam card while their own exam window is open.',c.rxMsg,'e.g. You have a special exam window...')+
 '<h3>Exam card</h3>'+tg('dex','Show exam date, time and the exam card to everybody','Off (exam over) = hidden for everyone. Students with an open re-exam or late window always see their own exam card with their time.',c.exam)+
-'<h3>The published result shows</h3>'+tg('dpa','Passed / Not passed','The result badge.',c.pass)+tg('dme','Merit position','Class-wise merit position (only students who have one).',c.merit)+tg('dma','Subject marks and total','Bangla, English, Math, total and %.',c.marks)+
+'<h3>The published result shows</h3>'+tg('dpa','Passed / Failed','The result badge.',c.pass)+tg('dme','Merit position','Class-wise merit position (every passed student has one).',c.merit)+tg('dsh','Scholarship','Amount and message (rules: Scholarship policy card above).',c.sch)+tg('dce','Congratulations for the top positions','Medal, short animation and a line in English + Bangla (positions set in the Scholarship policy).',c.cel)+tg('dwy','Reason for Failed','One short line in English + Bangla: the pass rule that was not met. No marks.',c.why)+tg('dma','Subject marks and total','Bangla, English, Math, total and %. Keep OFF: the rule is no marks for students.',c.marks)+
 tg('dsc','Answer script (question-wise)','A "View My Answer Script" button for online students: every question with their answer and the correct answer. Off = nobody can open it.',c.script)+
 (ed?'<button class="btn w" id="dsv" type="button">Save dashboard settings</button>':'<p class="note">Viewer: read only.</p>')+'<div id="dmsg"></div>'+
 '<p class="note" style="margin-top:8px">'+(j.at?'Last saved '+esc(j.at)+(c.by?' by '+esc(c.by):''):'Using the default settings (never saved).')+'</p><div class="dwin" id="dwin">Personal exam windows: loading...</div>';
-if(ed)$('#dsv').onclick=async()=>{const v={notice:$('#dn1').value,notice2:$('#dn2').value,rxMsg:$('#drx').value,exam:$('#dex').checked?1:0,pass:$('#dpa').checked?1:0,merit:$('#dme').checked?1:0,marks:$('#dma').checked?1:0,script:$('#dsc').checked?1:0};
-const on=k=>v[k]?'ON':'off';const det='Exam card: '+on('exam')+'\nResult: pass/fail '+on('pass')+' · merit '+on('merit')+' · marks '+on('marks')+' · answer script '+on('script')+'\nNotice: '+(v.notice.trim()?v.notice.trim().slice(0,120):'(none)')+'\nAfter publish: '+(v.notice2.trim()?v.notice2.trim().slice(0,120):'(none)');
+if(ed)$('#dsv').onclick=async()=>{const v={notice:$('#dn1').value,notice2:$('#dn2').value,rxMsg:$('#drx').value,exam:$('#dex').checked?1:0,pass:$('#dpa').checked?1:0,merit:$('#dme').checked?1:0,marks:$('#dma').checked?1:0,script:$('#dsc').checked?1:0,sch:$('#dsh').checked?1:0,cel:$('#dce').checked?1:0,why:$('#dwy').checked?1:0};
+const on=k=>v[k]?'ON':'off';const det='Exam card: '+on('exam')+'\nResult: passed/failed '+on('pass')+' · merit '+on('merit')+' · scholarship '+on('sch')+' · congratulations '+on('cel')+' · fail reason '+on('why')+' · MARKS '+on('marks')+' · answer script '+on('script')+'\nNotice: '+(v.notice.trim()?v.notice.trim().slice(0,120):'(none)')+'\nAfter publish: '+(v.notice2.trim()?v.notice2.trim().slice(0,120):'(none)');
 if(!await sure('Save the student dashboard settings?',det))return;const r=await call('dashSet',Object.assign(v,{sure:1}),$('#dsv'));msg($('#dmsg'),r);if(r.ok)toast('Saved')};
 const [rx,lt]=await Promise.all([call('reexams'),call('late')]);const w=$('#dwin');if(!w)return;
 const now=Date.now(),act=(rx.ok?rx.rows:[]);
@@ -420,9 +423,9 @@ w.innerHTML='<b>Personal exam windows</b> (re-exam / late group): '+(act.length?
 w.querySelectorAll('[data-dr]').forEach(a=>a.onclick=e=>{e.preventDefault();show('stu');$('#sr').value=a.dataset.dr;openStu(a.dataset.dr)})}
 async function pubCard(){const el=$('#pubbox'),fr=$('#frbox');const j=await call('pubinfo');if(!j.ok){msg(el,j);return}
 el.innerHTML=(j.on?'<div class="msg ok" style="margin-top:0"><b>PUBLISHED</b> on '+esc(j.at)+' by '+esc(j.by)+' · '+j.n+' results visible on the student dashboards'+(j.notFinal?' ('+j.notFinal+' see "not ready")':'')+'</div>':'<div class="msg bad" style="margin-top:0"><b>NOT PUBLISHED</b>: students see no marks, no result, no answers'+(j.off?' (hidden again '+esc(j.off)+')':'')+'.</div>')+
-'<p class="note" style="margin-top:8px">Publishing shows each student only his own marks (Bangla, English, Math, total), Pass / Fail and merit position on the dashboard. Answer keys and answer scripts are never shown. If marks change after publishing, press Publish again.</p>'+
+'<p class="note" style="margin-top:8px">Publishing shows each student only his own result, as set in <b>Student dashboard</b> below (now: Passed / Failed, merit position, scholarship; marks are hidden while that switch is off). Answer keys are never shown. If marks change after publishing, press Publish again. After publishing, send the <b>Result SMS</b>.</p>'+
 (isAdm()?'<div class="row" style="margin-top:10px">'+(j.on?'<button class="btn alt" type="button" id="pubre">Publish again (refresh)</button><button class="btn warn" type="button" id="puboff">Hide results</button>':'<button class="btn" type="button" id="pubon">Publish results</button>')+'</div>':'<p class="note">Only the Admin key can publish.</p>');
-const go=async(btn)=>{if(!await sure('Publish the results to the students?','Every student will see his marks, Pass / Fail and merit position on the dashboard right away.'))return;let r=await call('publish',{on:1,sure:1},btn);
+const go=async(btn)=>{if(!await sure('Publish the results to the students?','Every student who logs in sees his result on the dashboard right away (only what is switched on under Student dashboard). Check a few students with Preview first.'))return;let r=await call('publish',{on:1,sure:1},btn);
 if(!r.ok&&r.needForce){if(!await sure('Some results are not final',r.message+'\n\nPublish anyway?'))return;r=await call('publish',{on:1,force:1,sure:1},btn)}msg($('#msgbox'),r);pubCard()};
 if($('#pubon'))$('#pubon').onclick=()=>go($('#pubon'));if($('#pubre'))$('#pubre').onclick=()=>go($('#pubre'));
 if($('#puboff'))$('#puboff').onclick=async()=>{if(!await sure('Hide the results from the students?','The dashboard stops showing results at once.'))return;const r=await call('publish',{on:0,sure:1},$('#puboff'));msg($('#msgbox'),r);pubCard()};
@@ -457,4 +460,148 @@ const t=document.title;document.title='QEC Medha 2026 - Final Result - '+j.title
 // ---------------- start
 $('#go').onclick=()=>{const k=$('#key').value.trim();if(k)signin(k)};$('#key').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 const saved=kept('qadm2');if(saved){$('#rem').checked=true;signin(saved,true)}
-</script></body></html>
+</script><script>
+// ================= 2-Dec-2026: student credentials + staff preview + scholarship policy + result SMS =================
+const isStf=()=>ROLE==='admin'||ROLE==='controller'||ROLE==='checker';
+const bdt=n=>{const s=String(Math.round(Number(n)||0));if(s.length<=3)return s;return s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+s.slice(-3)};
+const ordE=n=>{n=Number(n)||0;const v=n%100;return n+((v>=11&&v<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
+function dlFile(name,mime,text){const b=new Blob([text],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+// ---------------- preview as student
+async function pvOpen(roll,btn){roll=String(roll||'').replace(/[^\d]/g,'');if(!/^\d{3,8}$/.test(roll)){toast('Type an Exam Roll');return}
+let w=null;try{w=window.open('','_blank');if(w)w.document.write('<title>Preview</title><p style="font:15px system-ui;padding:24px;color:#5b1462">Opening the preview of '+roll+'…</p>')}catch(e){w=null}
+const r=await call('pvTok',{roll:roll},btn);
+if(!r.ok){if(w)try{w.close()}catch(e){}msg($('#msgbox'),r);toast(r.message||'Problem');return}
+if(w){try{w.opener=null;w.location.replace(r.url)}catch(e){w=null}}
+if(!w){$('#msgbox').innerHTML='<div class="msg ok">Preview of '+esc(r.roll)+' is ready: <a href="'+esc(r.url)+'" target="_blank" rel="noopener">open it</a> (works for 30 minutes).</div>';$('#msgbox').scrollIntoView({behavior:'smooth'})}}
+// ---------------- credentials
+let CRED=null;
+async function credCard(){const el=$('#credbox');if(!el)return;
+el.innerHTML='<h3 style="margin-top:0">Preview as student</h3><p class="note">Opens the real dashboard of one Exam Roll with the result exactly as the student will see it after Publish. Works before Publish; nothing is recorded for the student; the link works for 30 minutes.</p>'+
+'<div class="row"><input id="pvr" inputmode="numeric" placeholder="Exam Roll, e.g. 10052" autocomplete="off"><button class="btn" id="pvgo" type="button">Preview</button></div>'+
+'<button class="btn w alt" id="pvb" type="button">Refresh preview data (after marks or rules changed)</button>'+
+(isStf()?'<h3>Student credentials</h3><p class="note">Every student with Exam Roll and PIN, whether he sat the exam, result, merit position and scholarship. Log in as the student at <b>medha.qecacademy.com/login</b> or press <b>Preview</b>. Opening the list is recorded in the Admin Log. Keep PINs private.</p><button class="btn w" id="crgo" type="button">Load the list</button><div id="crout"></div>':
+'<p class="msg info">The credentials list (Roll + PIN) needs the Admin, Exam Controller or Result Checker key.</p>');
+$('#pvgo').onclick=()=>pvOpen($('#pvr').value,$('#pvgo'));$('#pvr').onkeydown=e=>{if(e.key==='Enter')pvOpen($('#pvr').value,$('#pvgo'))};
+$('#pvb').onclick=async()=>{const r=await call('pvBuild',{},$('#pvb'));toast(r.message||'Done');msg($('#msgbox'),r)};
+if($('#crgo'))$('#crgo').onclick=credLoad}
+async function credLoad(){const o=$('#crout');o.innerHTML='<p class="note">Loading the list (about 20 seconds)…</p>';const j=await call('creds',{},$('#crgo'));if(!j.ok){msg(o,j);return}CRED=j;
+const S=j.sum,T={total:0,sat:0,pass:0,fail:0,withheld:0,absent:0,other:0,cashN:0,cashT:0,courseN:0,courseT:0,noPin:0};S.forEach(s=>Object.keys(T).forEach(k=>T[k]+=s[k]||0));
+const row=(l,s)=>'<tr><td><b>'+l+'</b></td><td>'+s.total+'</td><td>'+s.sat+'</td><td>'+s.pass+'</td><td>'+s.fail+'</td><td>'+s.withheld+'</td><td>'+s.absent+(s.other?' <span class="pill warn">+'+s.other+' other</span>':'')+'</td><td>'+s.cashN+' · '+bdt(s.cashT)+'</td><td>'+s.courseN+' · '+bdt(s.courseT)+'</td></tr>';
+o.innerHTML='<div class="tw" style="margin-top:10px"><table><tr><th>Class</th><th>Students</th><th>Sat</th><th>Passed</th><th>Failed</th><th>Withheld</th><th>Absent</th><th>Cash (n · BDT)</th><th>Course (n · BDT)</th></tr>'+S.map(s=>row('Class '+s.cls,s)).join('')+row('All',T)+'</table></div>'+
+(T.noPin?'<p class="msg bad">'+T.noPin+' student(s) have no PIN yet.</p>':'')+
+'<div class="grid4" style="margin-top:10px"><div><label>Class</label><select id="cfc"><option value="">All</option>'+[1,2,3,4,5].map(c=>'<option>'+c+'</option>').join('')+'</select></div>'+
+'<div><label>Mode</label><select id="cfm"><option value="">All</option><option>Online</option><option>Offline</option></select></div>'+
+'<div><label>Result</label><select id="cfr"><option value="">All</option><option>Passed</option><option>Failed</option><option>Withheld</option><option>Absent</option><option value="?">Other (not final)</option></select></div>'+
+'<div><label>Scholarship</label><select id="cfs"><option value="">All</option><option value="Cash">Cash</option><option value="Course">Course</option><option value="any">Any</option><option value="none">None</option></select></div></div>'+
+'<label>Search (Roll or name)</label><input id="cfq" placeholder="e.g. 30024 or Rafa" autocomplete="off">'+
+'<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="crcsv" type="button">Download spreadsheet (CSV)</button><button class="btn alt" id="crpdf" type="button">Download PDF</button></div>'+
+'<p class="note" id="crn" style="margin-top:8px"></p><div id="crtab"></div>';
+['#cfc','#cfm','#cfr','#cfs'].forEach(s=>$(s).onchange=credDraw);$('#cfq').oninput=credDraw;$('#crcsv').onclick=credCsv;$('#crpdf').onclick=credPdf;credDraw()}
+function credRows(){if(!CRED)return [];const c=$('#cfc').value,m=$('#cfm').value,r=$('#cfr').value,s=$('#cfs').value,q=$('#cfq').value.trim().toLowerCase();
+return CRED.rows.filter(x=>(!c||x[0]===c)&&(!m||x[2]===m)&&(!r||(r==='?'?['Passed','Failed','Withheld','Absent'].indexOf(x[7])<0:x[7]===r))&&
+(!s||(s==='any'?!!x[9]:s==='none'?!x[9]:x[9].indexOf(s)===0))&&(!q||x[3].indexOf(q)>=0||x[5].toLowerCase().indexOf(q)>=0))}
+function credLabel(){const p=[];if($('#cfc').value)p.push('Class '+$('#cfc').value);if($('#cfm').value)p.push($('#cfm').value);if($('#cfr').value)p.push($('#cfr').value==='?'?'Not final':$('#cfr').value);if($('#cfs').value)p.push('Scholarship '+$('#cfs').value);if($('#cfq').value.trim())p.push('"'+$('#cfq').value.trim()+'"');return p.join(', ')||'All students'}
+function credDraw(){const rows=credRows();$('#crn').textContent=rows.length+' of '+CRED.rows.length+' students · '+credLabel();
+const H=CRED.heads;$('#crtab').innerHTML='<div class="tw"><table><tr>'+H.map(h=>'<th>'+esc(h)+'</th>').join('')+'<th></th></tr>'+(rows.length?rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===4?' style="font-variant-numeric:tabular-nums;font-weight:700"':'')+'>'+(i===7?'<span class="pill '+(c==='Passed'?'ok':c==='Failed'||c==='Withheld'?'bad':'warn')+'">'+esc(c)+'</span>':esc(c))+'</td>').join('')+'<td><button class="btn sm alt" type="button" data-pv="'+esc(r[3])+'">Preview</button></td></tr>').join(''):'<tr><td colspan="'+(H.length+1)+'">No student matches.</td></tr>')+'</table></div>';
+$('#crtab').querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>pvOpen(b.dataset.pv,b))}
+function credCsv(){const rows=credRows();if(!rows.length){toast('Nothing to download');return}
+const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const pin=v=>v?'="'+v+'"':'';
+const lines=[CRED.heads.map(q).join(',')].concat(rows.map(r=>r.map((c,i)=>i===4?pin(c):q(c)).join(',')));
+dlFile('Medha-2026-Student-Credentials-'+credLabel().replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')+'.csv','text/csv;charset=utf-8','﻿'+lines.join('\r\n'))}
+function credPdf(){const rows=credRows();if(!rows.length){toast('Nothing to print');return}const p=$('#print');p.className='';const title='Student Credentials · '+credLabel();
+p.innerHTML='<div class="ph"><img src="assets/logo.png" alt=""><div><h1>'+esc(title)+'</h1><div class="sub">QEC Academy · Medha Onneshon 2026 · Login: '+esc(CRED.login)+' · '+rows.length+' students · CONFIDENTIAL</div></div></div><table><tr>'+CRED.heads.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><div class="foot">Printed '+esc(CRED.made)+' · QEC Academy · Keep PINs private</div>';
+const t=document.title;document.title=title.replace(/[^\w\- ]+/g,'');setTimeout(()=>{window.print();document.title=t},150)}
+// ---------------- scholarship policy
+let SCH=null,SW=null,SCLS=1;
+const SCH_TXTL=[['cashT','Cash: title (English)'],['cashTb','Cash: title (Bangla)'],['cashEn','Cash: message (English)'],['cashBn','Cash: message (Bangla)'],['courseT','Course: title (English)'],['courseTb','Course: title (Bangla)'],['courseEn','Course: message (English)'],['courseBn','Course: message (Bangla)'],['celEn','Congratulations line (English)'],['celBn','Congratulations line (Bangla)'],['failEn','Failed: reason (English)'],['failBn','Failed: reason (Bangla)']];
+async function schCard(){const el=$('#schbox');if(!el)return;el.innerHTML='<p class="note">Loading…</p>';const j=await call('sch');if(!j.ok){msg(el,j);return}SCH=j;SW=JSON.parse(JSON.stringify(j.cfg));schDraw()}
+function schRead(){if(!SW||!$('#sch_on'))return;SW.on=$('#sch_on').checked?1:0;SW.fill=$('#sch_fill').checked?1:0;SW.year=$('#sch_year').value.trim();SW.celTop=$('#sch_cel').value.trim();
+const k=SCLS,c=SW.cls[k];c.cash=$$('#schcls [data-cash]').map(i=>i.value.trim());c.bands=$$('#schcls [data-band]').map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim()));
+SCH_TXTL.forEach(([id])=>{const t=$('#sct_'+id);if(t)SW.txt[id]=t.value})}
+function schDraw(){const ed=isEx(),dis=ed?'':' disabled',c=SW.cls[SCLS],el=$('#schbox');const open=$('#schtx')&&$('#schtx').open;
+const tg=(id,on,l,h)=>'<label class="dtg"><input type="checkbox" id="'+id+'"'+(Number(on)===1?' checked':'')+dis+'><span><b>'+l+'</b><small>'+h+'</small></span></label>';
+el.innerHTML=tg('sch_on',SW.on,'Show scholarships on the dashboard','Off = no student sees any scholarship (the result itself stays).')+
+tg('sch_fill',SW.fill,'Every passed student gets a scholarship','Passed students placed after the last range get the last (lowest) range amount.')+
+'<div class="grid2"><div><label>Academic year for course scholarships</label><input id="sch_year" inputmode="numeric" maxlength="4" value="'+esc(SW.year)+'"'+dis+'></div><div><label>Congratulations for positions 1 to</label><input id="sch_cel" inputmode="numeric" maxlength="2" value="'+esc(SW.celTop)+'"'+dis+'></div></div>'+
+'<h3>Amounts per class</h3><div class="seg" id="schseg">'+[1,2,3,4,5].map(k=>'<button type="button" data-k="'+k+'"'+(k===SCLS?' class="on"':'')+'>Class '+k+'</button>').join('')+'</div>'+
+'<div id="schcls"><label>Cash prize by position (নগদ অর্থ)</label><div class="grid4">'+c.cash.map((a,i)=>'<div><label style="margin-top:0">'+ordE(i+1)+' (BDT)</label><input data-cash inputmode="numeric" value="'+esc(a)+'"'+dis+'></div>').join('')+'</div>'+
+(ed?'<div class="row" style="margin-top:6px"><button class="btn sm alt" type="button" id="schca">+ Cash position</button><button class="btn sm alt" type="button" id="schcr"'+(c.cash.length?'':' disabled')+'>− Last cash position</button></div>':'')+
+'<label>Course scholarship by position range (only through admission to a QEC course)</label><div class="tw" style="max-height:none"><table><tr><th>From</th><th>To</th><th>Amount (BDT)</th><th></th></tr>'+c.bands.map((b,i)=>'<tr data-band><td><input inputmode="numeric" value="'+esc(b[0])+'"'+dis+'></td><td><input inputmode="numeric" value="'+esc(b[1])+'"'+dis+'></td><td><input inputmode="numeric" value="'+esc(b[2])+'"'+dis+'></td><td>'+(ed?'<button class="btn sm alt" type="button" data-del="'+i+'" title="Remove this range">✕</button>':'')+'</td></tr>').join('')+(c.bands.length?'':'<tr><td colspan="4">No range.</td></tr>')+'</table></div>'+
+(ed?'<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm alt" type="button" id="schba">+ Range</button><button class="btn sm alt" type="button" id="schcp">Copy Class '+SCLS+' to all classes</button></div>':'')+'</div>'+
+'<details class="card" id="schtx" style="padding:10px 12px;margin-top:12px"'+(open?' open':'')+'><summary style="font-weight:700;color:var(--plum);cursor:pointer">Texts on the dashboard (English + Bangla)</summary><p class="note" style="margin-top:8px">Tags: <b>{amount}</b> <b>{amount_bn}</b> <b>{position}</b> <b>{position_bn}</b> <b>{class}</b> <b>{class_bn}</b> <b>{year}</b> <b>{year_bn}</b> <b>{helpline}</b> <b>{sub}</b> <b>{all}</b> (pass marks %).</p>'+
+SCH_TXTL.map(([id,l])=>'<label>'+l+'</label><textarea id="sct_'+id+'" rows="2" maxlength="700" class="'+(/b$|Bn$|Tb$/.test(id)?'bn':'')+'"'+dis+'>'+esc(SW.txt[id]||'')+'</textarea>').join('')+'</details>'+
+(ed?'<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" id="schsv">Save scholarship policy</button><button class="btn alt" type="button" id="schdf">Fill in the default policy</button></div>':'<p class="note">Read only.</p>')+
+'<div id="schmsg"></div><p class="note" style="margin-top:6px">'+(SCH.at?'Last saved '+esc(SCH.at)+(SCH.by?' by '+esc(SCH.by):''):'Default policy (never saved).')+' Changes reach the dashboards within about a minute (no new Publish needed).</p>'+
+'<h3>Who gets what</h3><button class="btn w alt" type="button" id="schsm">Show totals per class</button><div id="schsum"></div>'+
+'<h3>One student: manual decision</h3><p class="note">Wins over the policy. Example: a correction, or a scholarship decided by the authority.</p>'+
+(ed?'<div class="grid4"><div><label>Exam Roll</label><input id="sor" inputmode="numeric"></div><div><label>Gets</label><select id="sok"><option value="cash">Cash prize</option><option value="course">Course scholarship</option><option value="none">No scholarship</option><option value="auto">Follow the policy (remove)</option></select></div><div><label>Amount (BDT)</label><input id="soa" inputmode="numeric"></div><div><label>Note (optional)</label><input id="son" maxlength="120"></div></div><button class="btn w alt" type="button" id="sosv">Save manual decision</button>':'')+
+'<div id="soout">'+schOvrTable(SCH.ovr)+'</div>';
+$$('#schseg [data-k]').forEach(b=>b.onclick=()=>{schRead();SCLS=Number(b.dataset.k);schDraw()});
+if(!ed){$('#schsm').onclick=schSum;return}
+$('#schca').onclick=()=>{schRead();SW.cls[SCLS].cash.push('');schDraw()};$('#schcr').onclick=()=>{schRead();SW.cls[SCLS].cash.pop();schDraw()};
+$('#schba').onclick=()=>{schRead();const b=SW.cls[SCLS].bands,l=b[b.length-1];const f=l?Number(l[1])+1:(SW.cls[SCLS].cash.length+1);b.push([f||'','','']);schDraw()};
+$$('#schcls [data-del]').forEach(x=>x.onclick=()=>{schRead();SW.cls[SCLS].bands.splice(Number(x.dataset.del),1);schDraw()});
+$('#schcp').onclick=async()=>{schRead();if(!await sure('Copy Class '+SCLS+' amounts to all classes?','Cash prizes and ranges of Class '+SCLS+' replace those of every other class in this form. Nothing is saved until you press Save.'))return;for(let k=1;k<=5;k++)if(k!==SCLS)SW.cls[k]=JSON.parse(JSON.stringify(SW.cls[SCLS]));schDraw();toast('Copied. Press Save to keep it.')};
+$('#schdf').onclick=async()=>{if(!await sure('Fill in the default policy?','The form is filled with the original policy (cash 10,000 / 6,000 / 4,000 and the ranges from the notes). Nothing is saved until you press Save.'))return;SW=JSON.parse(JSON.stringify(SCH.def));schDraw()};
+$('#schsv').onclick=async()=>{schRead();const lines=[1,2,3,4,5].map(k=>{const c=SW.cls[k];return 'Class '+k+': cash '+(c.cash.filter(x=>String(x).trim()!=='').join(' / ')||'none')+' | ranges '+(c.bands.map(b=>b[0]+'-'+b[1]+': '+b[2]).join(', ')||'none')});
+if(!await sure('Save the scholarship policy?','Scholarships '+(SW.on?'ON':'OFF')+' · every passed student '+(SW.fill?'gets one':'only inside the ranges')+' · year '+SW.year+' · congratulations for positions 1-'+SW.celTop+'\n'+lines.join('\n')))return;
+const r=await call('schSet',{cfg:SW,sure:1},$('#schsv'));msg($('#schmsg'),r);if(r.ok){SCH.cfg=r.cfg;SW=JSON.parse(JSON.stringify(r.cfg));SCH.at='just now';toast('Saved');schDraw();msg($('#schmsg'),r)}};
+$('#schsm').onclick=schSum;
+$('#sok').onchange=()=>{const k=$('#sok').value;$('#soa').disabled=(k==='none'||k==='auto')};
+$('#sosv').onclick=async()=>{const roll=$('#sor').value.replace(/\D/g,''),k=$('#sok').value,a=$('#soa').value.replace(/[^\d]/g,''),n=$('#son').value.trim();
+if(!roll){toast('Type the Exam Roll');return}if((k==='cash'||k==='course')&&!(Number(a)>0)){toast('Type the amount');return}
+const what=k==='auto'?'follow the policy again':(k==='none'?'get NO scholarship':'get '+(k==='cash'?'a cash prize':'a course scholarship')+' of BDT '+bdt(a));
+if(!await sure('Roll '+roll+': '+what+'?',(n?'Note: '+n+'\n':'')+'The student’s dashboard changes within about a minute.'))return;
+const r=await call('schOvr',{roll:roll,k:k,a:a,n:n,sure:1},$('#sosv'));msg($('#schmsg'),r);if(r.ok){const j=await call('sch');if(j.ok){SCH.ovr=j.ovr;$('#soout').innerHTML=schOvrTable(j.ovr)}$('#sor').value='';$('#soa').value='';$('#son').value=''}}}
+function schOvrTable(o){const k=Object.keys(o||{});if(!k.length)return '<p class="note">No manual decision.</p>';
+return '<div class="tw" style="margin-top:8px"><table><tr><th>Exam Roll</th><th>Gets</th><th>Note</th><th>By</th></tr>'+k.sort().map(r=>{const x=o[r];return '<tr><td>'+esc(r)+'</td><td>'+(x.k==='none'?'No scholarship':(x.k==='cash'?'Cash ':'Course ')+bdt(x.a))+'</td><td>'+esc(x.n||'')+'</td><td>'+esc(x.by||'')+'</td></tr>'}).join('')+'</table></div>'}
+async function schSum(){const o=$('#schsum');o.innerHTML='<p class="note">Counting (about 20 seconds)…</p>';const j=await call('schSum',{},$('#schsm'));if(!j.ok){msg(o,j);return}
+const r=c=>'<td>'+c.cashN+'</td><td>'+bdt(c.cashT)+'</td><td>'+c.courseN+'</td><td>'+bdt(c.courseT)+'</td><td><b>'+bdt(c.cashT+c.courseT)+'</b></td>';
+o.innerHTML=(j.on?'':'<p class="msg bad">Scholarships are switched OFF: students see none.</p>')+'<div class="tw" style="margin-top:8px"><table><tr><th>Class</th><th>Passed</th><th>Last position</th><th>Cash (n)</th><th>Cash BDT</th><th>Course (n)</th><th>Course BDT</th><th>Total BDT</th></tr>'+
+j.cls.map(c=>'<tr><td>Class '+c.cls+'</td><td>'+c.pass+'</td><td>'+c.maxPos+'</td>'+r(c)+'</tr>').join('')+'<tr><td><b>All</b></td><td></td><td></td>'+r(j.all)+'</tr></table></div>'+
+(j.gaps.length?'<p class="msg bad">'+j.gaps.length+' passed student(s) get NO scholarship (outside every range): '+j.gaps.slice(0,40).map(g=>esc(g[0])+' ('+esc(g[2])+', '+esc(ordE(g[3]))+')').join(', ')+'</p>':'<p class="msg ok">Every passed student gets a scholarship.</p>')+
+(j.manual.length?'<p class="note">Manual decisions included: '+j.manual.length+'.</p>':'')}
+// ---------------- result SMS
+let RSP=null;
+function smsCount(t){const G='@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà',X='^{}\\[~]|€';let u=0,uc=false;for(const ch of t){if(G.indexOf(ch)>=0)u++;else if(X.indexOf(ch)>=0)u+=2;else uc=true}
+if(uc){const n=[...t].length;return {enc:'Unicode (Bangla)',len:n,parts:n<=70?1:Math.ceil(n/67)}}return {enc:'English (GSM)',len:u,parts:u<=160?1:Math.ceil(u/153)}}
+async function rsmsCard(){const el=$('#rsmsbox');if(!el)return;el.innerHTML='<p class="note">Loading…</p>';const [j,p]=await Promise.all([call('sch'),call('pubinfo')]);if(!j.ok){msg(el,j);return}if(!SCH)SCH=j;const a=isAdm(),dis=a?'':' disabled',s=j.cfg.sms;
+el.innerHTML=(p.ok&&p.on?'<div class="msg ok" style="margin-top:0">Results are <b>PUBLISHED</b>: the SMS can be sent.</div>':'<div class="msg bad" style="margin-top:0">Results are <b>NOT published</b>: you can prepare and check everything, sending unlocks after Publish.</div>')+
+'<label>SMS text</label><textarea id="rstx" rows="3" maxlength="480"'+dis+'>'+esc(s.tpl)+'</textarea><p class="note" id="rscnt"></p>'+
+'<p class="note">Tags: <b>{Login}</b> = login link, <b>{Helpline}</b>, <b>{Roll}</b>, <b>{Class}</b>, <b>{Name}</b> (a name makes the SMS longer). English letters only = cheapest (1 SMS up to 160 letters); any Bangla letter = Unicode, 1 SMS only up to 70 letters.</p>'+
+'<label>SMS name (a student never gets the same SMS name twice)</label><input id="rsnm" maxlength="40" value="'+esc(s.name)+'"'+dis+'>'+
+(a?'<button class="btn w alt" type="button" id="rssv">Save SMS text</button>':'')+
+'<h3>Who gets it</h3><div class="grid2"><div><label>Group</label><select id="rsg"><option value="all">Everyone who sat the exam</option><option value="pass">Passed</option><option value="fail">Failed</option><option value="withheld">Result withheld</option><option value="sch">Any scholarship</option><option value="cash">Cash scholarship (1st-3rd)</option><option value="course">Course scholarship</option></select></div>'+
+'<div><label>Mode</label><select id="rsm"><option value="">Online + Offline</option><option>Online</option><option>Offline</option></select></div></div>'+
+'<label>Classes</label><div class="seg" id="rsc">'+[1,2,3,4,5].map(k=>'<button type="button" class="on" data-c="'+k+'">Class '+k+'</button>').join('')+'</div>'+
+'<div class="grid2"><div><label>Version</label><select id="rsv"><option value="">BV + EV</option><option>BV</option><option>EV</option></select></div><div><label>Already got this SMS</label><select id="rsa"><option value="0">Skip them (recommended)</option><option value="1">Send again</option></select></div></div>'+
+'<p class="note">Never included: absent students and students without final marks.</p>'+
+'<button class="btn w" type="button" id="rsck">Check recipients and cost</button><div id="rsplan"></div>'+
+(a?'<h3>Test first</h3><div class="row"><input id="rstn" inputmode="tel" placeholder="Your mobile, e.g. 017XXXXXXXX"><button class="btn alt" type="button" id="rstg">Send test</button></div>':'')+
+'<h3>Sent so far</h3><div id="rslog"><p class="note">Loading…</p></div>';
+const cnt=()=>{const t=$('#rstx').value.replace(/\{Login\}/g,'medha.qecacademy.com/login').replace(/\{Helpline\}/g,'01841233235').replace(/\{Roll\}/g,'10001').replace(/\{Class\}/g,'1').replace(/\{Name\}/g,'Student Name');const c=smsCount(t);
+$('#rscnt').innerHTML='<b>'+c.parts+' SMS</b> per student · '+c.len+' letters · '+c.enc+(c.parts>1?' <span class="pill warn">costs '+c.parts+'x</span>':' <span class="pill ok">cheapest</span>')+(/\{Name\}/.test($('#rstx').value)?' · length varies with the name':'')};
+$('#rstx').oninput=()=>{cnt();RSP=null;rsDraw(null)};cnt();
+$$('#rsc [data-c]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');RSP=null;rsDraw(null)});['#rsg','#rsm','#rsv','#rsa'].forEach(x=>$(x).onchange=()=>{RSP=null;rsDraw(null)});
+$('#rsck').onclick=rsPlan;
+if(a){$('#rssv').onclick=async()=>{const tpl=$('#rstx').value.trim(),nm=$('#rsnm').value.trim();if(!tpl||!nm){toast('Text and name are needed');return}
+const c=smsCount(tpl.replace(/\{Login\}/g,'medha.qecacademy.com/login'));if(!await sure('Save the result SMS text?',tpl+'\n\n('+c.parts+' SMS per student, '+c.enc+')'))return;
+const cur=await call('sch');if(!cur.ok){msg($('#rsplan'),cur);return}const cfg=cur.cfg;cfg.sms={name:nm,tpl:tpl};const r=await call('schSet',{cfg:cfg,sure:1},$('#rssv'));msg($('#rsplan'),r);if(r.ok){SCH=null;toast('Saved')}};
+$('#rstg').onclick=async()=>{const n=$('#rstn').value.trim();if(!n){toast('Type a mobile number');return}if(!await sure('Send one test SMS to '+n+'?','The saved SMS text is sent (Roll 10001 as example). Costs 1 SMS.'))return;const r=await call('rsmsTest',{num:n,sure:1},$('#rstg'));msg($('#rsplan'),r);rsLog()}}
+rsLog()}
+function rsBody(){return {grp:$('#rsg').value,mode:$('#rsm').value,ver:$('#rsv').value,again:$('#rsa').value,cls:$$('#rsc [data-c].on').map(b=>Number(b.dataset.c))}}
+async function rsPlan(){const b=rsBody();if(!b.cls.length){toast('Pick at least one class');return}$('#rsplan').innerHTML='<p class="note">Checking (about 20 seconds)…</p>';
+const [p,bal]=await Promise.all([call('rsmsPlan',b,$('#rsck')),isAdm()?call('rsmsBal'):Promise.resolve(null)]);if(!p.ok){msg($('#rsplan'),p);return}RSP={p:p,b:b,bal:bal};rsDraw(RSP)}
+function rsDraw(x){const o=$('#rsplan');if(!o)return;if(!x){o.innerHTML='';return}const p=x.p,bal=x.bal&&x.bal.ok?Number(x.bal.balance):null,low=bal!==null&&bal<p.cost;
+o.innerHTML='<div class="grid4" style="margin-top:10px"><div class="stat ok"><b>'+p.n+'</b><span>Will get the SMS</span></div><div class="stat"><b>'+p.parts+'</b><span>SMS in total</span></div><div class="stat"><b>'+p.cost.toFixed(2)+'</b><span>BDT (at '+p.rate+' per SMS)</span></div><div class="stat'+(low?' bad':'')+'"><b>'+(bal===null?'–':bal.toFixed(2))+'</b><span>BDT balance</span></div></div>'+
+'<div class="kv" style="margin-top:10px"><div>Group</div><div>'+esc(p.grpName)+' · Class '+p.cls.join(', ')+(p.mode?' · '+esc(p.mode):'')+(p.ver?' · '+esc(p.ver):'')+'</div><div>In this group</div><div>'+p.inScope+'</div><div>Already got it (skipped)</div><div>'+p.already+'</div><div>No mobile number</div><div>'+p.noNum+(p.noNum?' ('+esc(p.noNumRolls.join(', '))+')':'')+'</div><div>Absent / not final (never)</div><div>'+p.notSat+' / '+p.other+'</div><div>The SMS</div><div>'+esc(p.sample)+'<br><span class="note">'+p.sampleParts+' SMS · '+p.sampleLen+' letters · '+esc(p.sampleEnc)+'</span></div></div>'+
+(p.sandbox?'<p class="msg bad">SANDBOX is ON in the SMS Send tab: nothing real is sent. Set "Sandbox (no real SMS)" to FALSE to send for real.</p>':'')+
+(low?'<p class="msg bad">The balance is too low for this send: recharge at least BDT '+Math.ceil(p.cost-bal+5)+' first (the send stops when the money runs out).</p>':'')+
+(isAdm()?(p.published?(p.n?'<button class="btn w" type="button" id="rsgo">Send the SMS to '+p.n+' students</button>':''):'<p class="msg info">Sending unlocks after Publish.</p>'):'<p class="note">Only the Admin key can send.</p>');
+if($('#rsgo'))$('#rsgo').onclick=rsSend}
+async function rsSend(){const x=RSP;if(!x)return;const p=x.p;if(!await sure('Send the result SMS now?',p.n+' students · '+p.parts+' SMS · about BDT '+p.cost.toFixed(2)+(p.sandbox?' · SANDBOX (no real SMS)':'')+'\n\n'+p.sample))return;
+$('#rsplan').insertAdjacentHTML('beforeend','<p class="note" id="rswait">Sending… keep this page open (up to 4 minutes).</p>');const r=await call('rsmsSend',Object.assign({},x.b,{expect:p.n,sure:1}),$('#rsgo'));
+const w=$('#rswait');if(w)w.remove();msg($('#msgbox'),r);$('#msgbox').scrollIntoView({behavior:'smooth'});toast(r.message||'Done');if(r.stopped)$('#msgbox').insertAdjacentHTML('beforeend','<p class="note">Press "Check recipients" and Send again to continue: students who already got it are skipped.</p>');RSP=null;rsDraw(null);rsLog()}
+async function rsLog(){const o=$('#rslog');if(!o)return;const j=await call('rsmsLog');if(!j.ok){msg(o,j);return}o.innerHTML=j.rows.length?tableHtml(j):'<p class="note">No result SMS sent yet.</p>'}
+</script>
+</body></html>

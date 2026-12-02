@@ -132,6 +132,33 @@ font-weight:800;font-size:17px;color:#2d1500;background:linear-gradient(180deg,#
 .rbtn{margin-top:16px;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border-radius:15px;border:0;background:linear-gradient(180deg,var(--amber2),var(--amber));color:#2d1500;font-weight:800;font-size:15.5px;box-shadow:0 0 0 4px rgba(243,174,60,.18),0 12px 24px -12px rgba(243,174,60,.95)}
 .rbtn:disabled{opacity:.7}
 .rmsg{margin:4px 0;font-size:15px;line-height:1.6}.rnote{margin:12px 0 0;font-size:12px;color:var(--mut)}
+.rst.sch{background:linear-gradient(160deg,rgba(120,230,180,.26),rgba(120,230,180,.08));border-color:rgba(140,240,190,.5)}.rst.sch .v{color:#b8f5d6;font-size:23px}.rst.sch .v small{font-size:12px;margin:0 3px 0 0}
+.rhead.cel{background:linear-gradient(150deg,#2a0730,#5a1366 48%,#8c2a7a)}
+.rhead.cel.gold:after,.rhead.cel.silver:after,.rhead.cel.bronze:after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,120,.35),transparent);pointer-events:none}
+.rhead.cel.silver:after{background:radial-gradient(closest-side,rgba(225,232,245,.35),transparent)}.rhead.cel.bronze:after{background:radial-gradient(closest-side,rgba(240,170,120,.33),transparent)}
+.medal{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;margin-right:10px;vertical-align:-11px;color:#5a3a00;background:linear-gradient(160deg,#ffe39a,#f3ae3c);box-shadow:0 0 0 4px rgba(255,210,110,.25),0 10px 22px -10px rgba(243,174,60,.9);animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.medal.silver{color:#39414f;background:linear-gradient(160deg,#f4f6fb,#b9c2d2);box-shadow:0 0 0 4px rgba(220,228,240,.25),0 10px 22px -10px rgba(170,180,200,.9)}
+.medal.bronze{color:#4a2410;background:linear-gradient(160deg,#ffd0a8,#c9773e);box-shadow:0 0 0 4px rgba(230,160,110,.25),0 10px 22px -10px rgba(200,120,60,.9)}
+@keyframes pop{0%{transform:scale(.3) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+.cfx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cfx i{position:absolute;top:-14px;width:7px;height:12px;border-radius:2px;opacity:0;animation-name:cf;animation-timing-function:cubic-bezier(.3,.5,.5,1);animation-iteration-count:2;animation-fill-mode:forwards}
+.cfx i:nth-child(4n){background:#ffd36b}.cfx i:nth-child(4n+1){background:#ff8fb1}.cfx i:nth-child(4n+2){background:#8fe3c0}.cfx i:nth-child(4n+3){background:#b9a7ff;width:6px;height:6px;border-radius:50%}
+@keyframes cf{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(260px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.cfx{display:none}.medal{animation:none}}
+.celb{border-radius:16px;padding:13px 15px;margin:0 0 12px;background:linear-gradient(160deg,#fff7e3,#fff1d0);border:1px solid #f6dc9c}
+.celb.silver{background:linear-gradient(160deg,#f6f8fc,#eaeef6);border-color:#d5dcea}.celb.bronze{background:linear-gradient(160deg,#fff3ea,#fde4d2);border-color:#f2c8a8}
+.celb .en{font-weight:700;color:#4a2a00;font-size:15.5px;line-height:1.5;margin:0}.celb .bn{color:#5b3b0b;font-size:16px;line-height:1.6;margin:4px 0 0}
+.celb.silver .en,.celb.silver .bn{color:#2c3442}.celb.bronze .en,.celb.bronze .bn{color:#4d2713}
+.schb{border-radius:16px;padding:14px 15px;margin:0 0 12px;border:1px solid #cfeedd;background:linear-gradient(170deg,#f1fbf6,#e5f6ee)}
+.schb.cash{border-color:#f3d48e;background:linear-gradient(170deg,#fffaf0,#fff2d8)}
+.schb .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.schb .st{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0f6b41}.schb.cash .st{color:#8a5300}.schb .st .bn{letter-spacing:0;text-transform:none;font-size:14px}
+.schb .sa{font-size:24px;font-weight:800;color:#0b4f31;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums}.schb.cash .sa{color:#6b3f00}.schb .sa small{font-size:13px;font-weight:700;opacity:.75}.schb .sa .bn{font-size:15px;font-weight:400;opacity:.8}
+.schb .sk{flex:none;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:#0f7a49;color:#fff}.schb.cash .sk{background:#c27a0e}
+.schb .en{margin:0;font-size:14.5px;line-height:1.55;color:#1f3a2d}.schb.cash .en{color:#3d2a08}.schb .bn{margin:6px 0 0;font-size:15.5px;line-height:1.65;color:#24453a}.schb.cash .bn{color:#4a3510}
+.schb .shl{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13.5px;font-weight:700;color:#0f6b41;text-decoration:none;border:1px solid currentColor;border-radius:99px;padding:6px 12px}.schb.cash .shl{color:#8a5300}
+.whyb{border-radius:16px;padding:12px 15px;margin:0 0 12px;background:#fdf0f0;border:1px solid #f3cfd0}.whyb .en{margin:0;font-size:14.5px;line-height:1.55;color:#4d1d20}.whyb .bn{margin:5px 0 0;font-size:15.5px;line-height:1.65;color:#5a2427}
+.pvbar{position:sticky;top:0;z-index:40;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#fff1cf;border:1px solid #f0c56a;color:#5a3800;font-size:13.5px;line-height:1.45;box-shadow:0 8px 20px -14px rgba(120,80,0,.6)}.pvbar b{letter-spacing:.06em}
 .rxm{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:11px 14px;margin:2px 0 14px;font-size:14.5px;line-height:1.55;white-space:pre-line}
 .svw{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
 .svh{background:linear-gradient(150deg,#2a0730,#5b1462);color:#fff;padding:12px 16px calc(10px + 0px);display:flex;align-items:center;gap:12px;padding-top:max(12px,env(safe-area-inset-top))}
@@ -280,21 +307,30 @@ const ico=pub?'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" strok
 return '<section class="notice'+(pub?' pub':'')+'" role="status"><div class="ni">'+ico+'</div><div class="nt"><b>'+(pub?'Update':'Notice')+'</b><p class="'+(isBnT(t)?'bn':'')+'">'+esc(t)+'</p></div></section>'}
 const isBnT=t=>/[ঀ-৿]/.test(t);
 function resultCard(){const r=data&&data.result;if(!r)return '';const s=data.student||{};
-const pub=r.at?'<p class="rnote">Published on '+nw(fmtD(r.at))+'</p>':'';
-const head=(h,sub)=>'<div class="rhead"><span class="eb"><i></i>Result Published</span><h2>'+h+'</h2><p class="who">'+esc(s.name||'')+' · Roll '+nw(s.roll||'')+(r.cls?' · Class '+esc(r.cls):'')+'</p>'+(sub||'')+'</div>';
+const pub=r.at?'<p class="rnote">'+(data.preview?'Preview data from ':'Published on ')+nw(data.preview?(data.preview.data||''):fmtD(r.at))+'</p>':'';
+const hlp=(data.helpline&&data.helpline.local)||HELP.local,hld=(data.helpline&&(data.helpline.display||data.helpline.local))||HELP.display;
+const head=(h,sub,cls,extra)=>'<div class="rhead'+(cls?' '+cls:'')+'">'+(extra||'')+'<span class="eb"><i></i>Result Published</span><h2>'+h+'</h2><p class="who">'+esc(s.name||'')+' · Roll '+nw(s.roll||'')+(r.cls?' · Class '+esc(r.cls):'')+'</p>'+(sub||'')+'</div>';
 if(!r.ready)return '<section class="card rcard">'+head('Medha Onneshon 2026 Result')+'<div class="rbody"><p class="rmsg">Your result is not ready yet. Please check again a little later or call the helpline.</p>'+pub+'</div></section>';
 if(r.withheld)return '<section class="card rcard">'+head('Medha Onneshon 2026 Result','<div class="rstats"><div class="rst fail"><div class="k">Status</div><div class="v">Result Withheld</div></div></div>')+'<div class="rbody"><div class="rlbl">Reason</div><p class="rmsg">'+esc(r.reason||'Your result has been withheld after the integrity review of the online exam.')+'</p><p class="rmsg">Marks and merit position are not shown. For any query, please contact QEC Academy.</p>'+pub+'</div></section>';
 if(r.absent)return '<section class="card rcard">'+head('Medha Onneshon 2026 Result','<div class="rstats"><div class="rst"><div class="k">Status</div><div class="v">Absent</div></div></div>')+'<div class="rbody"><p class="rmsg">No exam was recorded for this Exam Roll.</p>'+pub+'</div></section>';
 const hasM=r.total!==undefined&&r.total!==null;const f=r.full||{b:25,e:25,m:25};const tf=r.tfull||(f.b+f.e+f.m);
+const cel=r.cel&&r.cel.pos>=1?r.cel:null,tier=cel?(cel.pos===1?'gold':cel.pos===2?'silver':cel.pos===3?'bronze':'gold'):'';
 let st='';
+if(r.pass!==undefined)st+='<div class="rst '+(r.pass?'pass':'fail')+'"><div class="k">Result</div><div class="v">'+(r.pass?'Passed':'Failed')+'</div></div>';
 if(r.merit)st+='<div class="rst merit"><div class="k">Merit Position</div><div class="v">'+esc(ordn(r.merit))+'</div><div class="k" style="margin-top:2px;opacity:.75">Class '+esc(r.cls)+'</div></div>';
+if(r.sch)st+='<div class="rst sch"><div class="k">'+(r.sch.k==='cash'?'Cash Scholarship':'Scholarship')+'</div><div class="v"><small style="margin:0 2px 0 0">BDT</small>'+esc(r.sch.amt)+'</div></div>';
 if(hasM)st+='<div class="rst"><div class="k">Total Marks</div><div class="v">'+esc(r.total)+'<small>/ '+esc(tf)+'</small></div><div class="k" style="margin-top:2px;opacity:.75">'+esc(r.pct)+'%</div></div>';
-if(r.pass!==undefined)st+='<div class="rst '+(r.pass?'pass':'fail')+'"><div class="k">Result</div><div class="v">'+(r.pass?'Passed':'Not Passed')+'</div></div>';
-const h=head(r.merit?'Congratulations!':(r.pass?'Well Done!':'Medha Onneshon 2026 Result'),st?'<div class="rstats">'+st+'</div>':'');
+let fx='';if(cel){fx='<div class="cfx" aria-hidden="true">';for(let i=0;i<26;i++)fx+='<i style="left:'+((i*37)%100)+'%;animation-delay:'+((i%9)*0.22).toFixed(2)+'s;animation-duration:'+(2.6+(i%5)*0.35).toFixed(2)+'s"></i>';fx+='</div>'}
+const medal=cel?'<span class="medal '+tier+'" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="14.5" r="6.2"/><path d="M8.6 9.3 6 3h4l2 4.2L14 3h4l-2.6 6.3"/><path d="m12 11.6.95 1.95 2.15.3-1.55 1.5.37 2.13L12 16.47l-1.92 1.01.37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg></span>':'';
+const title=cel?'Congratulations!':(r.pass?'Well Done!':'Medha Onneshon 2026 Result');
+const h=head(medal+title,st?'<div class="rstats">'+st+'</div>':'',cel?'cel '+tier:'',fx);
 let b='';
+if(cel)b+='<div class="celb '+tier+'"><p class="en">'+esc(cel.en)+'</p><p class="bn">'+esc(cel.bn)+'</p></div>';
+if(r.sch){const sc=r.sch,cash=sc.k==='cash';b+='<div class="schb '+(cash?'cash':'course')+'"><div class="sh"><div><div class="st">'+esc(sc.t)+' <span class="bn">· '+esc(sc.tb)+'</span></div><div class="sa"><small>BDT</small> '+esc(sc.amt)+' <span class="bn">(৳'+esc(sc.amtBn)+')</span></div></div><span class="sk">'+(cash?'Cash':'Course')+'</span></div><p class="en">'+esc(sc.en)+'</p><p class="bn">'+esc(sc.bn)+'</p><a class="shl" href="tel:'+esc(hlp)+'">Helpline '+nw(sc.hl||hld)+'</a></div>'}
+if(r.pass===false&&r.why)b+='<div class="whyb"><div class="rlbl" style="color:#8a2a2e">Why</div><p class="en">'+esc(r.why.en)+'</p><p class="bn">'+esc(r.why.bn)+'</p></div>';
 if(hasM){const bar=(k,v,t)=>{const pc=t?Math.max(0,Math.min(100,Math.round(100*(Number(v)||0)/t))):0;return '<div class="sbar"><span>'+k+'</span><span class="tr"><i style="width:'+pc+'%"></i></span><span class="sv"><b>'+esc(v)+'</b> / '+esc(t)+'</span></div>'};
 b+='<div class="rlbl">Subject Marks</div>'+bar('Bangla',r.b,f.b)+bar('English',r.e,f.e)+bar('Math',r.m,f.m)+'<div class="rtot"><span>Total</span><span><b>'+esc(r.total)+'</b> / '+esc(tf)+' &nbsp;·&nbsp; '+esc(r.pct)+'%</span></div>'}
-else if(!st)b+='<p class="rmsg">Your result has been published. More details will be shared soon.</p>';
+else if(!st&&!b)b+='<p class="rmsg">Your result has been published. More details will be shared soon.</p>';
 if(r.script)b+='<button class="rbtn" id="vs" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>View My Answer Script</button><p class="rmsg" id="vsm" role="alert" style="color:#b3261e;font-size:13.5px;text-align:center" hidden></p>';
 return '<section class="card rcard">'+h+'<div class="rbody">'+b+pub+'</div></section>'}
 function sf(t,math){let h=esc(t).replace(/&#39;(.{1,80}?)&#39;/g,'‘$1’').replace(/&quot;(.{1,120}?)&quot;/g,'“$1”');if(!math)return h;
@@ -346,7 +382,7 @@ $('#dash').innerHTML='<div class="dash">'+noticeCard()+resultCard()+(SE?examCard
 '<button class="ghost" id="rf" type="button">Refresh</button><button class="ghost" id="lo" type="button">Log Out</button></div>'+
 '<div class="upd">'+(g?'':'<span class="nw">WhatsApp group link: coming soon.</span><br>')+'<span class="nw">Updated '+esc(j.updated||'')+'</span></div></div></div>';
 $('#loginCard').hidden=true;$('#dash').hidden=false;
-$('#lo').onclick=logout;if($('#vs'))$('#vs').onclick=openScript;$('#rf').onclick=()=>{if(creds)doLogin(creds.roll,creds.pin,true)};
+$('#lo').onclick=logout;if($('#vs'))$('#vs').onclick=openScript;$('#rf').onclick=()=>{if(creds)doLogin(creds.roll,creds.pin,true)};if(PV&&data&&data.preview)pvDecor();
 $('#cp').onclick=()=>{try{navigator.clipboard.writeText(s.roll);$('#cp').textContent='Copied';setTimeout(()=>{const c=$('#cp');if(c)c.textContent='Copy'},1500)}catch(e){}};
 clearInterval(tick);let last=data.ex?exState(data.ex):'';
 tick=setInterval(()=>{if(!data||!data.ex)return;const ex=data.ex,st=exState(ex);if(st!==last){last=st;render();return}
@@ -356,7 +392,15 @@ $('#f').addEventListener('submit',ev=>{ev.preventDefault();const roll=normRoll($
 if(!/^(\d{3,8}|[DR]-\d{3,8})$/.test(roll)){showErr('Enter your Exam Roll (from your SMS).');return}
 if(!/^\d{6}$/.test(pin)){showErr('The PIN has 6 digits. Check your SMS.');return}
 doLogin(roll,pin,false)});
-const saved=ss('qec_auth');if(saved&&saved.roll&&saved.pin){$('#loginCard').hidden=true;$('#dash').hidden=false;$('#dash').innerHTML='<div class="skel"></div>';busy=false;
+const PV=(function(){try{const t=new URLSearchParams(location.search).get('pv');return /^[a-z0-9]{24,48}$/i.test(t||'')?t:''}catch(e){return ''}})();
+function pvErr(m){$('#loginCard').hidden=true;$('#dash').hidden=false;$('#dash').innerHTML='<section class="card pad narrow"><h2 style="margin-bottom:6px">Staff Preview</h2><p class="rmsg">'+esc(m)+'</p><p class="rnote">Open a new preview from the control panel (Results &gt; Student credentials &amp; preview).</p></section>'}
+async function pvLoad(){$('#loginCard').hidden=true;$('#dash').hidden=false;if(!data)$('#dash').innerHTML='<div class="skel"></div>';
+try{const j=await post({a:'pv',t:PV},45000);if(j&&j.ok){data=j;render()}else pvErr((j&&j.message)||'The preview could not be opened.')}catch(e){pvErr('Could not reach the server. Check the internet and try again.')}}
+function pvDecor(){const p=data.preview||{},s=data.student||{};const d=document.createElement('div');d.className='pvbar';d.setAttribute('role','status');
+d.innerHTML='<b>STAFF PREVIEW</b> · Roll '+nw(s.roll||'')+' · '+(p.live?'Results are published':'Not published yet: students cannot see this')+' · Data '+nw(p.data||'')+'<br><span style="font-size:12.5px">This is exactly what the student will see. Nothing is recorded for the student.</span>';
+const dash=$('#dash');dash.insertBefore(d,dash.firstChild);const lo=$('#lo');if(lo){lo.textContent='Close Preview';lo.onclick=()=>{location.replace('login.html')}}const rf=$('#rf');if(rf)rf.onclick=()=>pvLoad();if($('#vs'))$('#vs').hidden=true}
+if(PV){document.title='Staff Preview · Medha Onneshon 2026';pvLoad()}
+const saved=PV?null:ss('qec_auth');if(saved&&saved.roll&&saved.pin){$('#loginCard').hidden=true;$('#dash').hidden=false;$('#dash').innerHTML='<div class="skel"></div>';busy=false;
 const keepForm=m=>{$('#dash').hidden=true;$('#dash').innerHTML='';$('#loginCard').hidden=false;$('#roll').value=saved.roll;$('#pin').value=saved.pin;showErr(m)};
 // only a real 'wrong Roll / PIN' signs the student out; a slow network or a short lock keeps Roll + PIN filled in
 post({a:'login',roll:saved.roll,pin:saved.pin,ci:ci(),auto:1}).then(j=>{if(j&&j.ok){creds=saved;data=j;if(j.ex&&j.ex.now)skew=j.ex.now-Date.now();render();startPoll()}else if(j&&!j.locked&&/not correct|not active/i.test(j.message||'')){logout();showErr(j.message)}else keepForm((j&&j.message)||'Could not load your dashboard. Tap Log In to try again.')}).catch(()=>keepForm('Could not reach the server. Check the internet and tap Log In.'))}
