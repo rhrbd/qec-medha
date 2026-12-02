@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>QEC Medha Onneshon 2026 | Student Login</title><meta name="description" content="Student dashboard: exam roll, online exam and updates."><meta name="robots" content="noindex"><meta name="theme-color" content="#5b1462">
+<title>QEC Medha Onneshon 2026 | Check Result</title><meta name="description" content="Student dashboard: exam roll, online exam and updates."><meta name="robots" content="noindex"><meta name="theme-color" content="#5b1462">
 <link rel="icon" type="image/png" href="assets/mark.png?v=16"><link rel="apple-touch-icon" href="assets/mark180.png?v=16">
 <link rel="preload" href="assets/kalpurush.woff?v=16" as="font" type="font/woff" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
@@ -157,6 +157,12 @@ font-weight:800;font-size:17px;color:#2d1500;background:linear-gradient(180deg,#
 .schb .sk{flex:none;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:#0f7a49;color:#fff}.schb.cash .sk{background:#c27a0e}
 .schb .tx{margin:0;font-size:14.5px;line-height:1.55;color:#1f3a2d}.schb.cash .tx{color:#3d2a08}.schb .bn{margin:6px 0 0;font-size:15.5px;line-height:1.65;color:#24453a}.schb.cash .bn{color:#4a3510}
 .schb .shl{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13.5px;font-weight:700;color:#0f6b41;text-decoration:none;border:1px solid currentColor;border-radius:99px;padding:6px 12px}.schb.cash .shl{color:#8a5300}
+.dlb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:12px;padding:11px 13px;border-radius:13px;background:#fff;border:1px dashed #9bd8bb}
+.dlb .dl1{font-size:13.5px;font-weight:700;color:#0b4f31;line-height:1.45}.dlb .dl1 .bn{font-weight:400;font-size:14.5px}
+.dlb .dl2{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-variant-numeric:tabular-nums}.dlb .dl2 b{font-size:16px;color:#b3261e}.dlb .dl2 .bn{font-size:14.5px;color:#7a2a2e}.dlb .dl2 b.over{color:#6c6273}
+.ctb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(15,107,65,.18)}.schb.cash .ctb{border-top-color:rgba(138,83,0,.2)}
+.ctb .cn{display:flex;flex-direction:column;line-height:1.35}.ctb .cn b{font-size:15px;color:#13241c}.ctb .cn span{font-size:12.5px;color:#4f5f57}
+.ctb .cbt{display:flex;gap:8px;flex-wrap:wrap}.ctb .shl{margin-top:0}.shl.wab{background:#1faa59;color:#fff!important;border-color:#1faa59}
 .whyb{border-radius:16px;padding:12px 15px;margin:0 0 12px;background:#fdf0f0;border:1px solid #f3cfd0}.whyb .tx{margin:0;font-size:14.5px;line-height:1.55;color:#4d1d20}.whyb .bn{margin:5px 0 0;font-size:15.5px;line-height:1.65;color:#5a2427}
 .pvbar{grid-column:1/-1;margin:0 0 4px;padding:10px 14px;border-radius:14px;background:#fff1cf;border:1px solid #f0c56a;color:#5a3800;font-size:13.5px;line-height:1.45;box-shadow:0 8px 20px -14px rgba(120,80,0,.6)}.pvbar b{letter-spacing:.06em}
 .rxm{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:11px 14px;margin:2px 0 14px;font-size:14.5px;line-height:1.55;white-space:pre-line}
@@ -204,15 +210,15 @@ body.lock{overflow:hidden}
 .roll .v{font-size:22px;letter-spacing:.04em}
 @media(min-width:900px){.g1{grid-template-columns:1fr!important}}
 @media(min-width:900px){.dash{grid-template-columns:7fr 5fr;align-items:start}.dash .exc{grid-column:1/-1}.prof{padding:20px 22px}.ph{flex-basis:84px;width:84px;height:84px;font-size:28px}}
-</style></head><body><header class="top"><div class="bar"><a class="logo" href="./" aria-label="QEC Academy home"><img alt="QEC Academy" src="assets/logo.png?v=16"></a><a class="ghostl" href="./">Check Registration</a></div>
-<div class="hero"><h1>QEC Medha Onneshon <i>2026</i></h1><p class="sub bn">QEC মেধা অন্বেষণ ২০২৬</p><p class="lead">Log in with your Exam Roll and PIN to see your exam and updates.</p></div></header><main>
-<section class="card pad narrow" id="loginCard"><h2 style="margin-bottom:4px">Student Login</h2><p style="color:var(--mut);font-size:14px;margin-bottom:16px">Your dashboard and exam link.</p>
+</style></head><body><header class="top"><div class="bar"><a class="logo" href="./" aria-label="QEC Academy home"><img alt="QEC Academy" src="assets/logo.png?v=16"></a><a class="ghostl" id="sTop" href="./">Find My Roll</a></div>
+<div class="hero"><h1>QEC Medha Onneshon <i>2026</i></h1><p class="sub bn">QEC মেধা অন্বেষণ ২০২৬</p><p class="lead" id="sLead">Log in with your Exam Roll and PIN to see your result.</p></div></header><main>
+<section class="card pad narrow" id="loginCard"><h2 style="margin-bottom:4px" id="sTitle">Check Your Result</h2><p style="color:var(--mut);font-size:14px;margin-bottom:16px" id="sSub">Your result, merit position and scholarship.</p>
 <form id="f" autocomplete="off" novalidate><div style="display:grid;gap:13px">
 <div><label class="lbl" for="roll">Exam Roll</label><input class="in" id="roll" type="text" inputmode="text" autocapitalize="characters" maxlength="10" placeholder="e.g. 10001" autocomplete="off" spellcheck="false"></div>
 <div><label class="lbl" for="pin">6-Digit PIN</label><div class="pinw"><input class="in" id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="off"><button type="button" id="eye" aria-label="Show PIN">Show</button></div></div>
-<button class="btn amber wide" id="go" type="submit" style="height:54px;font-size:16.5px">Log In</button></div>
+<button class="btn amber wide" id="go" type="submit" style="height:54px;font-size:16.5px">See My Result</button></div>
 <div class="err" id="err" role="alert" hidden></div></form>
-<p class="hint">Roll and PIN are in your SMS.<br>Need help? <a id="hl" href="tel:01841233235">01841-233235</a></p></section>
+<p class="hint"><span id="sHint">Roll and PIN are in your SMS.</span><br>Need help? <a id="hl" href="tel:01841233235">01841-233235</a></p></section>
 <section id="dash" hidden></section></main>
 <footer>&copy; 2026 QEC Academy</footer>
 <script>
@@ -251,6 +257,10 @@ function ci(){return Object.assign({d:devTxt()},GEO||{})}
 function meetBtn(u){const ok=/^https:\/\/\S+$/i.test(u||'');const ico='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7v10l-5.5-3.5"/></svg>';return ok?'<a class="meet bn" href="'+esc(u)+'" target="_blank" rel="noopener">'+ico+'<span>Exam শুরু করার আগে এই লিঙ্কের মাধ্যমে Google Meet এ যুক্ত হও</span></a>':'<div class="meet off bn">'+ico+'<span>Google Meet লিঙ্ক শীঘ্রই এখানে দেওয়া হবে</span></div>'}
 
 let creds=null,data=null,poll=null,tick=null,busy=false,skew=0;
+const SITE={loginBtn:'See My Result',dashHelp:'All updates come in your WhatsApp group and here on your dashboard.'};
+function applySite(t){if(!t)return;Object.assign(SITE,t);const set=(id,v)=>{const e=$(id);if(e&&v)e.textContent=v};set('#sTop',t.loginTopBtn);set('#sLead',t.loginLead);set('#sTitle',t.loginTitle);set('#sSub',t.loginSub);set('#sHint',t.loginHint);
+const g=$('#go');if(g&&!busy&&t.loginBtn)g.textContent=t.loginBtn;if(t.loginPageTitle&&!/Preview/.test(document.title))document.title=t.loginPageTitle;if(data)render()}
+post({a:'site'},20000).then(j=>{if(j&&j.ok)applySite(j.site)}).catch(()=>{});
 geoInit();
 const nowS=()=>Date.now()+skew;
 function showErr(m){const e=$('#err');e.textContent=m;e.hidden=!m}
@@ -259,7 +269,7 @@ try{let t0=Date.now(),j=null;for(let k=0;k<3;k++){try{t0=Date.now();j=await post
 if(j&&j.ok){creds={roll:roll,pin:pin};ss('qec_auth',creds);if(j.ex&&j.ex.now)skew=j.ex.now-Math.round((t0+Date.now())/2);data=j;render();startPoll()}
 else if(!silent){showErr((j&&j.message)||'Login failed. Please try again.')}else if(j&&j.ok===false&&!j.locked&&/not correct|not active/i.test(j.message||'')){logout()}}
 catch(e){if(!silent)showErr('Could not reach the server. Check your internet and try again.')}
-finally{busy=false;btn.disabled=false;btn.textContent='Log In'}}
+finally{busy=false;btn.disabled=false;btn.textContent=SITE.loginBtn||'Log In'}}
 function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(creds&&!document.hidden)doLogin(creds.roll,creds.pin,true)},180000)}
 function logout(){creds=null;data=null;ss('qec_auth',null);clearInterval(poll);clearInterval(tick);$('#dash').hidden=true;$('#dash').innerHTML='';$('#loginCard').hidden=false;$('#pin').value='';showErr('');window.scrollTo(0,0)}
 function initials(n){const p=String(n||'').trim().split(/\s+/).filter(Boolean);return((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}
@@ -326,13 +336,17 @@ const title=cel?'Congratulations!':(r.pass?'Well Done!':'Medha Onneshon 2026 Res
 const h=head(medal+title,st?'<div class="rstats">'+st+'</div>':'',cel?'cel '+tier:'',fx);
 let b='';
 if(cel)b+='<div class="celb '+tier+'"><p class="tx">'+esc(cel.en)+'</p><p class="bn">'+esc(cel.bn)+'</p></div>';
-if(r.sch){const sc=r.sch,cash=sc.k==='cash';b+='<div class="schb '+(cash?'cash':'course')+'"><div class="sh"><div><div class="st">'+esc(sc.t)+' <span class="bn">· '+esc(sc.tb)+'</span></div><div class="sa"><small>BDT</small> '+esc(sc.amt)+' <span class="bn">(৳'+esc(sc.amtBn)+')</span></div></div><span class="sk">'+(cash?'Cash':'Course')+'</span></div><p class="tx">'+esc(sc.en)+'</p><p class="bn">'+esc(sc.bn)+'</p><a class="shl" href="tel:'+esc(hlp)+'">Helpline '+nw(sc.hl||hld)+'</a></div>'}
+if(r.sch){const sc=r.sch,cash=sc.k==='cash';b+='<div class="schb '+(cash?'cash':'course')+'"><div class="sh"><div><div class="st">'+esc(sc.t)+' <span class="bn">· '+esc(sc.tb)+'</span></div><div class="sa"><small>BDT</small> '+esc(sc.amt)+' <span class="bn">(৳'+esc(sc.amtBn)+')</span></div></div><span class="sk">'+(cash?'Cash':'Course')+'</span></div><p class="tx">'+esc(sc.en)+'</p><p class="bn">'+esc(sc.bn)+'</p>'+(sc.dl?'<div class="dlb"><div class="dl1">'+esc(sc.dl.en)+'<br><span class="bn">'+esc(sc.dl.bn)+'</span></div><div class="dl2" id="dlc">'+dlTxt(sc.dl)+'</div></div>':'')+(sc.ct?'<div class="ctb"><div class="cn"><b>'+esc(sc.ct.name)+'</b><span>'+esc(sc.ct.role)+'</span></div><div class="cbt"><a class="shl" href="tel:'+esc(sc.ct.tel)+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'+nw(sc.ct.phone)+'</a>'+(sc.ct.wa?'<a class="shl wab" href="'+esc(sc.ct.wa)+'" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a>':'')+'</div></div>':'<a class="shl" href="tel:'+esc(hlp)+'">Helpline '+nw(sc.hl||hld)+'</a>')+'</div>'}
 if(r.pass===false&&r.why)b+='<div class="whyb"><div class="rlbl" style="color:#8a2a2e">Why</div><p class="tx">'+esc(r.why.en)+'</p><p class="bn">'+esc(r.why.bn)+'</p></div>';
 if(hasM){const bar=(k,v,t)=>{const pc=t?Math.max(0,Math.min(100,Math.round(100*(Number(v)||0)/t))):0;return '<div class="sbar"><span>'+k+'</span><span class="tr"><i style="width:'+pc+'%"></i></span><span class="sv"><b>'+esc(v)+'</b> / '+esc(t)+'</span></div>'};
 b+='<div class="rlbl">Subject Marks</div>'+bar('Bangla',r.b,f.b)+bar('English',r.e,f.e)+bar('Math',r.m,f.m)+'<div class="rtot"><span>Total</span><span><b>'+esc(r.total)+'</b> / '+esc(tf)+' &nbsp;·&nbsp; '+esc(r.pct)+'%</span></div>'}
 else if(!st&&!b)b+='<p class="rmsg">Your result has been published. More details will be shared soon.</p>';
 if(r.script)b+='<button class="rbtn" id="vs" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>View My Answer Script</button><p class="rmsg" id="vsm" role="alert" style="color:#b3261e;font-size:13.5px;text-align:center" hidden></p>';
 return '<section class="card rcard">'+h+'<div class="rbody">'+b+pub+'</div></section>'}
+const toBn=x=>String(x).replace(/[0-9]/g,d=>String.fromCharCode(0x09E6+Number(d)));
+function dlTxt(dl){const ms=(Number(dl.ms)||0)-nowS();if(ms<=0)return '<b class="over">'+esc(dl.over||'')+'</b><span class="bn">'+esc(dl.overBn||'')+'</span>';
+const d=Math.floor(ms/86400000),h=Math.floor((ms%86400000)/3600000);if(d===0&&h===0)return '<b>Less than 1 hour left</b><span class="bn">আর ১ ঘণ্টারও কম সময় বাকি</span>';
+const f=t=>String(t||'').replace(/\{d\}/g,d).replace(/\{h\}/g,h).replace(/\{d_bn\}/g,toBn(d)).replace(/\{h_bn\}/g,toBn(h));return '<b>'+esc(f(dl.left))+'</b><span class="bn">'+esc(f(dl.leftBn))+'</span>'}
 function sf(t,math){let h=esc(t).replace(/&#39;(.{1,80}?)&#39;/g,'‘$1’').replace(/&quot;(.{1,120}?)&quot;/g,'“$1”');if(!math)return h;
 h=h.replace(/\[\s*\]/g,'<span class="bx" aria-label="blank box"></span>').replace(/([0-9০-৯)\]]) [-–] (?=[0-9০-৯(\[])/g,'$1 − ');
 return h.replace(/(^|[^0-9০-৯\/.])([0-9০-৯]{1,4})\/([0-9০-৯]{1,4})(?![0-9০-৯\/])/g,'$1<span class="frac" role="math" aria-label="$2 by $3"><span class="nu">$2</span><span class="de">$3</span></span>')}
@@ -375,7 +389,7 @@ $('#dash').innerHTML='<div class="dash">'+noticeCard()+resultCard()+(SE?examCard
 '<div class="chips"><span class="chip">'+esc(s.clsv||s.cls||'')+'</span><span class="chip"><span class="dot" style="background:'+(online?'#2f6fd6':'#d98f17')+'"></span>'+esc(s.mode||'-')+'</span>'+(xe&&xe.status==='submitted'&&!j.review&&!j.demo?'<span class="chip" style="background:#e7f6ee;color:#0f7a49">&#10003; Exam Submitted</span>':'')+(j.review?'<span class="chip" style="background:#fff1d6;color:#7a4b00">Final Review</span>':j.demo?'<span class="chip" style="background:#fff1d6;color:#7a4b00">Demo</span>':'<span class="chip" style="background:#e7f6ee;color:#0f7a49">&#10003; Enrolled</span>')+'</div></div></div>'+
 '<div style="padding:0 20px 20px"><div class="kv roll"><div class="k">Exam Roll</div><div class="v"><span class="nw">'+esc(s.roll)+'</span><button class="copy" id="cp" type="button">Copy</button></div></div></div></div>'+
 (SE?'<div class="card"><div class="secth">Before the Exam</div><ul class="tips">'+tips.map(t=>'<li><span>'+t+'</span></li>').join('')+'</ul></div>':'')+'</div>'+
-(SE?'<div class="card"><div class="secth">Exam Details</div><div class="grid g1" style="padding:0 20px 14px">'+kv('Date',date)+kv(online?'Time':'Exam Time',time)+'<div style="grid-column:1/-1;display:grid">'+place+'</div></div>':'<div class="card"><div class="secth">Updates &amp; Help</div><p class="upd" style="font-size:13.5px;color:#4a3f50;padding-bottom:12px">All updates come in your WhatsApp group and here on your dashboard.</p>')+
+(SE?'<div class="card"><div class="secth">Exam Details</div><div class="grid g1" style="padding:0 20px 14px">'+kv('Date',date)+kv(online?'Time':'Exam Time',time)+'<div style="grid-column:1/-1;display:grid">'+place+'</div></div>':'<div class="card"><div class="secth">Updates &amp; Help</div><p class="upd" style="font-size:13.5px;color:#4a3f50;padding-bottom:12px">'+esc(SITE.dashHelp||'')+'</p>')+
 (ex.note&&SE?'<p class="upd">'+esc(ex.note)+'</p>':'')+
 '<div class="acts">'+(g?'<a class="wa full" href="'+esc(g)+'" target="_blank" rel="noopener">Join WhatsApp Group</a>':'')+
 '<a class="ghost full" href="tel:'+esc(hl.local)+'">Helpline '+nw(hl.display||hl.local)+'</a>'+
@@ -385,7 +399,7 @@ $('#loginCard').hidden=true;$('#dash').hidden=false;
 $('#lo').onclick=logout;if($('#vs'))$('#vs').onclick=openScript;$('#rf').onclick=()=>{if(creds)doLogin(creds.roll,creds.pin,true)};if(PV&&data&&data.preview)pvDecor();
 $('#cp').onclick=()=>{try{navigator.clipboard.writeText(s.roll);$('#cp').textContent='Copied';setTimeout(()=>{const c=$('#cp');if(c)c.textContent='Copy'},1500)}catch(e){}};
 clearInterval(tick);let last=data.ex?exState(data.ex):'';
-tick=setInterval(()=>{if(!data||!data.ex)return;const ex=data.ex,st=exState(ex);if(st!==last){last=st;render();return}
+tick=setInterval(()=>{const dlc=$('#dlc'),dr=data&&data.result&&data.result.sch&&data.result.sch.dl;if(dlc&&dr)dlc.innerHTML=dlTxt(dr);if(!data||!data.ex)return;const ex=data.ex,st=exState(ex);if(st!==last){last=st;render();return}
 const c=$('#cd');if(c)c.innerHTML=cdHtml(ex.opens-nowS());const l=$('#left');if(l){const ms=(ex.late?cShown(ex):ex.closes)-nowS();const m=Math.max(0,Math.floor(ms/60000)),x=Math.max(0,Math.floor(ms/1000)%60);l.innerHTML='Time left: <b class="nw">'+m+' min '+pad2(x)+' sec</b>'}},1000)}
 $('#eye').onclick=()=>{const p=$('#pin'),h=p.type==='password';p.type=h?'text':'password';$('#eye').textContent=h?'Hide':'Show'};
 $('#f').addEventListener('submit',ev=>{ev.preventDefault();const roll=normRoll($('#roll').value),pin=bn2en($('#pin').value).replace(/\D/g,'');
