@@ -131,7 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <!-- RESULTS -->
 <section data-p="res" class="hide">
 <div class="card"><div class="ttl"><h2>Result publication</h2><button class="btn sm alt sp" type="button" onclick="pubCard()">Reload</button></div><div id="pubbox"><p class="note">Loading...</p></div></div>
-<div class="card stf" id="credcard"><div class="ttl"><h2>Student credentials &amp; preview</h2><button class="btn sm alt sp" type="button" onclick="credCard()">Reload</button></div><div id="credbox"><p class="note">Loading...</p></div></div>
+<div class="card" id="credcard"><div class="ttl"><h2>Student credentials &amp; preview</h2><button class="btn sm alt sp" type="button" onclick="credCard()">Reload</button></div><div id="credbox"><p class="note">Loading...</p></div></div>
 <div class="card" id="schcard"><div class="ttl"><h2>Scholarship policy</h2><button class="btn sm alt sp" type="button" onclick="schCard()">Reload</button></div><div id="schbox"><p class="note">Loading...</p></div></div>
 <div class="card ex" id="rsmscard"><div class="ttl"><h2>Result SMS</h2><button class="btn sm alt sp" type="button" onclick="rsmsCard()">Reload</button></div><div id="rsmsbox"><p class="note">Loading...</p></div></div>
 <div class="card" id="ircard"><div class="ttl"><h2>Integrity review (online exam)</h2><button class="btn sm alt sp" type="button" onclick="irCard()">Reload</button></div><div id="irbox"><p class="note">Loading...</p></div></div>
@@ -493,7 +493,7 @@ async function credCard(){const el=$('#credbox');if(!el)return;
 el.innerHTML='<h3 style="margin-top:0">Preview as student</h3><p class="note">Opens the real dashboard of one Exam Roll with the result exactly as the student will see it after Publish. Works before Publish; nothing is recorded for the student; the link works for 30 minutes.</p>'+
 '<div class="row"><input id="pvr" inputmode="numeric" placeholder="Exam Roll, e.g. 10052" autocomplete="off"><button class="btn" id="pvgo" type="button">Preview</button></div>'+
 '<button class="btn w alt" id="pvb" type="button">Refresh preview data (after marks or rules changed)</button>'+
-(isStf()?'<h3>Student credentials</h3><p class="note">Every student with Exam Roll and PIN, whether he sat the exam, result, merit position and scholarship. Log in as the student at <b>medha.qecacademy.com/login</b> or press <b>Preview</b>. Opening the list is recorded in the Admin Log. Keep PINs private.</p><button class="btn w" id="crgo" type="button">Load the list</button><div id="crout"></div>':
+(true?'<h3>Student credentials</h3><p class="note">Every student with Exam Roll and PIN, whether he sat the exam, result, merit position and scholarship. Log in as the student at <b>medha.qecacademy.com/login</b> or press <b>Preview</b>. Opening the list is recorded in the Admin Log. Keep PINs private.</p><button class="btn w" id="crgo" type="button">Load the list</button><div id="crout"></div>':
 '<p class="msg info">The credentials list (Roll + PIN) needs the Admin, Exam Controller or Result Checker key.</p>');
 $('#pvgo').onclick=()=>pvOpen($('#pvr').value,$('#pvgo'));$('#pvr').onkeydown=e=>{if(e.key==='Enter')pvOpen($('#pvr').value,$('#pvgo'))};
 $('#pvb').onclick=async()=>{const r=await call('pvBuild',{},$('#pvb'));toast(r.message||'Done');msg($('#msgbox'),r)};
