@@ -92,6 +92,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 @media (prefers-reduced-motion:reduce){.pub.idle,.cf,.rise,.check{animation:none!important}.cf{display:none}}
 .rh{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;background:#e5484d;color:#fff;font-weight:800;letter-spacing:.08em;padding:8px 10px 8px 16px;border-radius:99px;font-size:14px;display:flex;gap:10px;align-items:center}.rh.hide{display:none}.rh button{border:0;border-radius:99px;padding:6px 12px;font-weight:700;cursor:pointer}
 .sl.on .fact,.sl.on .top,.sl.on .bar{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.sl.on .fact:nth-child(2),.sl.on .top:nth-child(2),.sl.on .bar:nth-child(2){animation-delay:.15s}.sl.on .fact:nth-child(3),.sl.on .top:nth-child(3),.sl.on .bar:nth-child(3){animation-delay:.3s}.sl.on .fact:nth-child(4),.sl.on .bar:nth-child(4){animation-delay:.45s}.sl.on .bar:nth-child(5){animation-delay:.6s}.sl.on h2 i{display:inline-block;animation:pop .8s .2s cubic-bezier(.2,1.4,.4,1) both}
+@media (max-width:700px),(max-height:500px){.sl{justify-content:flex-start;overflow-y:auto;padding-top:7vh}}@media (min-width:2200px){html{zoom:1.6}}
 </style></head><body>
 <div class="glow"></div>
 <!-- key -->
@@ -145,7 +146,7 @@ $('#dots').innerHTML=SL.map((e,j)=>'<i'+(j===cur?' class="on"':'')+'></i>').join
 function setInfo(j){INFO=j;if(j.published){if(MODE!=='post'){$('#wh').textContent=j.pubMs?'Published on '+fmt(j.pubMs):'';$('#out').classList.add('hide');build('post')}return}
 const b=$('#go');if(!busy){const ok=REH()||!!j.armed;b.disabled=!ok;b.classList.toggle('idle',ok);$('#wt').textContent=REH()?'REHEARSAL: before 8:00 PM this button only shows a demo. Nothing is published.':(j.armed?'':'Getting ready… please wait a moment.')}
 if(MODE!=='pre'||(j.stats&&!$('#deck').dataset.st)){if(j.stats)$('#deck').dataset.st='1';build('pre')}}
-async function load(){const j=await call('ceoInfo');if(j.auth===false){kset('');KEY='';$('#nav').classList.add('hide');SL.forEach(e=>{e.classList.remove('on');if(e.classList.contains('stage'))e.classList.add('hide')});$('#sKey').classList.remove('hide');$('#ke').textContent=j.message||'Wrong key.';return}if(j.ok)setInfo(j)}
+async function load(){const j=await call('ceoInfo',{},45000);if(j.auth===false){kset('');KEY='';$('#nav').classList.add('hide');SL.forEach(e=>{e.classList.remove('on');if(e.classList.contains('stage'))e.classList.add('hide')});$('#sKey').classList.remove('hide');$('#ke').textContent=j.message||'Wrong key.';return}if(j.ok)setInfo(j)}
 function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(!busy&&!document.hidden&&MODE!=='post'&&!DEMO)load()},12000)}
 async function publish(){if(busy||!INFO)return;if(REH())return rehearse();if(!INFO.armed)return;busy=true;const b=$('#go');b.disabled=true;b.classList.remove('idle');$('#bw').classList.add('busy');$('#wt').textContent='';
 const t0=Date.now();let r=null;for(let k=0;k<4;k++){r=await call('ceoPublish',{},30000);if(r&&(r.ok||r.notReady||r.auth===false))break;await new Promise(z=>setTimeout(z,900+700*k))}
@@ -161,7 +162,7 @@ e.style.animationDuration=(3.2+Math.random()*3.4)+'s';e.style.animationDelay=(Ma
 $('#go').onclick=publish;$('#rhb').onclick=()=>{DEMO=false;$('#rh').classList.add('hide');$('#cf').innerHTML='';cur=0;MODE='';build('pre')};$('#pv').onclick=()=>go(cur-1);$('#nx').onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{if(!SL.length||e.target.tagName==='INPUT')return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
 $('#kf').onsubmit=async ev=>{ev.preventDefault();const v=$('#k').value.trim();if(!v)return;KEY=v;$('#kb').disabled=true;$('#kb').textContent='Checking…';$('#ke').textContent='';
-const j=await call('ceoInfo');$('#kb').disabled=false;$('#kb').textContent='Continue';if(j.auth===false||!j.ok){KEY='';$('#ke').textContent=j.auth===false?(j.message||'Wrong key.'):'No connection. Please try again.';return}
+let j=null;for(let k=0;k<4;k++){j=await call('ceoInfo',{},45000);if(j.ok||j.auth===false)break;$('#kb').textContent='Server busy, trying again…';await new Promise(z=>setTimeout(z,2000))}$('#kb').disabled=false;$('#kb').textContent='Continue';if(j.auth===false||!j.ok){KEY='';$('#ke').textContent=j.auth===false?(j.message||'Wrong key.'):'The server is busy. Please wait a minute and press Continue again.';return}
 kset(v);$('#k').value='';setInfo(j);startPoll()};
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 $('#out').onclick=()=>{kset('');KEY='';clearInterval(poll);location.reload()};
