@@ -90,6 +90,8 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .out{position:fixed;bottom:12px;right:14px;font-size:12px;opacity:.25;color:#fff;background:none;border:0;cursor:pointer}
 .out:hover{opacity:.8}
 @media (prefers-reduced-motion:reduce){.pub.idle,.cf,.rise,.check{animation:none!important}.cf{display:none}}
+.rh{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;background:#e5484d;color:#fff;font-weight:800;letter-spacing:.08em;padding:8px 10px 8px 16px;border-radius:99px;font-size:14px;display:flex;gap:10px;align-items:center}.rh.hide{display:none}.rh button{border:0;border-radius:99px;padding:6px 12px;font-weight:700;cursor:pointer}
+.sl.on .fact,.sl.on .top,.sl.on .bar{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.sl.on .fact:nth-child(2),.sl.on .top:nth-child(2),.sl.on .bar:nth-child(2){animation-delay:.15s}.sl.on .fact:nth-child(3),.sl.on .top:nth-child(3),.sl.on .bar:nth-child(3){animation-delay:.3s}.sl.on .fact:nth-child(4),.sl.on .bar:nth-child(4){animation-delay:.45s}.sl.on .bar:nth-child(5){animation-delay:.6s}.sl.on h2 i{display:inline-block;animation:pop .8s .2s cubic-bezier(.2,1.4,.4,1) both}
 </style></head><body>
 <div class="glow"></div>
 <!-- key -->
@@ -109,7 +111,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 <p class="when rise d4" id="wh"></p><div class="rise d4"><span class="url">Check your result: medha.qecacademy.com</span></div></section>
 <div id="deck"></div><div class="nav hide" id="nav"><button type="button" id="pv" aria-label="Previous">&#8249;</button><div class="dots" id="dots"></div><button type="button" id="nx" aria-label="Next">&#8250;</button></div><div class="cf" id="cf"></div>
 <button class="fs" id="fs" type="button" title="Full screen" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-<button class="out" id="out" type="button">Sign out</button>
+<button class="out" id="out" type="button">Sign out</button><div class="rh hide" id="rh">REHEARSAL · not published <button type="button" id="rhb">Restart</button></div>
 <script>
 (function(){
 const API='https://script.google.com/macros/s/AKfycbzS5Ol6KGT4sCpsgNoNHBDFivjj_fHI6BFPpDjihnx5X4XX_C_bYCKcamYkToVFmPrv-Q/exec';
@@ -117,7 +119,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"'
 const bn=x=>String(x).replace(/[0-9]/g,d=>String.fromCharCode(0x09E6+Number(d)));
 const tk=n=>{const s=String(Math.round(Number(n)||0));return s.length<=3?s:s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+s.slice(-3)};
 const ord=n=>n+({1:'st',2:'nd',3:'rd'}[n]||'th');
-let KEY='',INFO=null,poll=null,busy=false,SL=[],cur=0,MODE='';
+const LIVE=Date.parse('2026-12-03T20:00:00+06:00'),REH=()=>Date.now()<LIVE||/[?&]demo=1/.test(location.search);let DEMO=false,KEY='',INFO=null,poll=null,busy=false,SL=[],cur=0,MODE='';
 const kget=()=>{try{return localStorage.getItem('qceo1')||''}catch(e){return ''}},kset=v=>{try{v?localStorage.setItem('qceo1',v):localStorage.removeItem('qceo1')}catch(e){}};
 async function call(op,extra,ms){const ctl=typeof AbortController!=='undefined'?new AbortController():null;const t=setTimeout(()=>{if(ctl)ctl.abort()},ms||25000);
 try{const r=await fetch(API,{method:'POST',credentials:'omit',redirect:'follow',signal:ctl?ctl.signal:undefined,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({a:'adm',key:KEY,op:op},extra||{}))});
@@ -125,15 +127,15 @@ const x=await r.text();try{return JSON.parse(x)}catch(e){return {ok:false,busy:t
 const fmt=ms=>{try{return new Date(ms).toLocaleString('en-GB',{timeZone:'Asia/Dhaka',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}catch(e){return ''}};
 const fact=(v,l,b,g)=>'<div class="fact"><b'+(g?' class="g"':'')+'>'+v+'</b><span>'+l+'</span>'+(b?'<span class="bn">'+b+'</span>':'')+'</div>';
 const slide=(kick,h,bnh,body)=>'<section class="sl"><div class="kick">'+kick+'</div><h2>'+h+'</h2>'+(bnh?'<p class="bnh bn">'+bnh+'</p>':'')+(body||'')+'</section>';
-function preSlides(st){const a=st&&st.all,d=x=>a?esc(x):'–';const C=st?st.cls:{};
-const bars=(f,tot)=>'<div class="bars">'+[1,2,3,4,5].map(k=>{const c=C[k]||{},n=c[f]||0,t=c[tot]||0,p=t?Math.round(100*n/t):0;return '<div class="bar"><span>Class '+k+'</span><span class="tr"><i data-w="'+p+'"></i></span><span class="v">'+n+' / '+t+'</span></div>'}).join('')+'</div>';
+function preSlides(st){const a=st&&st.all,d=x=>a?esc(x):'–';const C=st?st.cls:{},P=(n,t)=>a&&t?Math.round(100*(n||0)/t)+'%':'–';
+const bars=(f,tot)=>'<div class="bars">'+[1,2,3,4,5].map(k=>{const c=C[k]||{},n=c[f]||0,t=c[tot]||0,p=t?Math.round(100*n/t):0;return '<div class="bar"><span>Class '+k+'</span><span class="tr"><i data-w="'+p+'"></i></span><span class="v">'+p+'%</span></div>'}).join('')+'</div>';
 return [
 '<section class="sl"><div class="logo"><img src="assets/logo.png" alt="QEC Academy"></div><div class="org">QEC Academy presents</div><h1>Medha Onneshon <i>2026</i></h1><p class="sub">Scholarship Examination Result</p><p class="subbn bn">মেধা অন্বেষণ ২০২৬ · বৃত্তি পরীক্ষার ফলাফল</p></section>',
 slide('The Examination','Saturday, <i>7 November 2026</i>','পরীক্ষা: ৭ নভেম্বর ২০২৬','<div class="facts">'+fact('5','Classes (1 to 5)','প্রথম থেকে পঞ্চম শ্রেণি')+fact('BV + EV','Bangla and English version','বাংলা ও ইংরেজি ভার্সন')+fact('75','MCQ · Bangla, English, Math','৭৫টি বহুনির্বাচনী প্রশ্ন')+fact('35 min','Online and offline (GEC centre)','অনলাইন ও অফলাইন',1)+'</div>'),
-slide('Participation','<i>'+d(a&&a.reg)+'</i> Students Registered','অংশগ্রহণ','<div class="facts">'+fact(d(a&&a.sat),'Sat the exam','পরীক্ষায় অংশ নিয়েছে',1)+fact(d(a&&a.on),'Online','অনলাইন')+fact(d(a&&a.off),'Offline','অফলাইন')+fact(d(a&&a.abs),'Absent','অনুপস্থিত')+'</div>'),
-slide('Results Overview','<i>'+d(a&&a.pass)+'</i> Students Passed','ফলাফল এক নজরে','<div class="facts" style="margin-top:2.4vh">'+fact(a?Math.round(100*a.pass/Math.max(1,a.sat-a.wh))+'%':'–','Pass rate','পাসের হার',1)+fact(d(a&&a.fail),'Did not pass','অকৃতকার্য')+'</div>'+bars('pass','sat')),
-slide('Scholarships','<i>'+(a?d(a.cashN+a.courseN):'–')+'</i> Students Win Scholarships','বৃত্তিপ্রাপ্ত শিক্ষার্থী','<div class="facts">'+fact(d(a&&a.cashN),'Cash scholarships','নগদ বৃত্তি · প্রতি শ্রেণির ১ম, ২য়, ৩য়',1)+fact('10k · 6k · 4k','BDT for 1st · 2nd · 3rd','১ম · ২য় · ৩য় স্থান (টাকা)')+fact(d(a&&a.courseN),'Course scholarships','কোর্স বৃত্তি · ৪র্থ থেকে সকল উত্তীর্ণ',1)+'</div>'),
-slide('Fair and Transparent','Every Position <i>Earned</i>','স্বচ্ছ ও নিরপেক্ষ মূল্যায়ন','<div class="facts">'+fact('1 · 2 · 3','One student in each top position','প্রতি শ্রেণিতে একজন করে ১ম, ২য়, ৩য়')+fact('M › E › B','Equal marks: Math, English, Bangla decide','সমান নম্বরে গণিত, ইংরেজি, বাংলা')+fact(d(a&&a.wh),'Results withheld after integrity review','যাচাই শেষে স্থগিত ফলাফল')+'</div>'),
+slide('Participation','<i>'+P(a&&a.sat,a&&a.reg)+'</i> Attendance','অংশগ্রহণের হার','<div class="facts">'+fact(P(a&&a.sat,a&&a.reg),'Of registered students sat the exam','নিবন্ধিতদের মধ্যে পরীক্ষায় অংশ নিয়েছে',1)+fact(P(a&&a.on,a&&a.sat),'Sat online','অনলাইনে')+fact(P(a&&a.off,a&&a.sat),'Sat offline','অফলাইনে')+'</div>'),
+slide('Results Overview','<i>'+P(a&&a.pass,a&&a.sat)+'</i> Pass Rate','ফলাফল এক নজরে','<div class="facts" style="margin-top:2.4vh">'+fact(P(a&&a.pass,a&&a.sat),'Passed','উত্তীর্ণ',1)+fact(P(a&&a.fail,a&&a.sat),'Did not pass','অকৃতকার্য')+fact(P(a&&a.wh,a&&a.sat),'Withheld after review','স্থগিত')+'</div>'+bars('pass','sat')),
+slide('Scholarships','<i>100%</i> of Passed Students Win a Scholarship','প্রত্যেক উত্তীর্ণ শিক্ষার্থী বৃত্তি পাবে','<div class="facts">'+fact(a?esc(a.cashN):'–','Cash scholarships','নগদ বৃত্তি · প্রতি শ্রেণির ১ম, ২য়, ৩য়',1)+fact('10k · 6k · 4k','BDT for 1st · 2nd · 3rd','১ম · ২য় · ৩য় স্থান (টাকা)')+fact(P(a&&a.courseN,a&&a.pass),'Of passed students get a course scholarship','উত্তীর্ণদের কোর্স বৃত্তি',1)+'</div>'),
+slide('Fair and Transparent','Every Position <i>Earned</i>','স্বচ্ছ ও নিরপেক্ষ মূল্যায়ন','<div class="facts">'+fact('1 · 2 · 3','One student in each top position','প্রতি শ্রেণিতে একজন করে ১ম, ২য়, ৩য়')+fact('M › E › B','Equal marks: Math, English, Bangla decide','সমান নম্বরে গণিত, ইংরেজি, বাংলা')+fact(P(a&&a.wh,a&&a.sat),'Results withheld after integrity review','যাচাই শেষে স্থগিত ফলাফল')+'</div>'),
 '<section class="sl"><div class="logo"><img src="assets/logo.png" alt="QEC Academy"></div><div class="org">A Message From</div><h2>The <i>CEO</i></h2><p class="bnh bn">প্রধান নির্বাহীর বক্তব্য</p><p class="ceo">Thank you to every student, parent and teacher of Medha Onneshon 2026.</p></section>'];}
 function postSlides(top){const T=top||{};return [1,2,3,4,5].map(k=>{const L=T[k]||[];return slide('Class '+k+' · Top Position Holders','Class <i>'+k+'</i>',['','প্রথম','দ্বিতীয়','তৃতীয়','চতুর্থ','পঞ্চম'][k]+' শ্রেণি · মেধাক্রম','<div class="tops">'+(L.length?L.map(x=>'<div class="top p'+x.m+'"><div class="md">'+x.m+'</div><div class="nm">'+esc(x.name)+'</div><div class="mt">'+ord(x.m)+' Position · Class '+k+(x.ver?' ('+esc(x.ver)+')':'')+' · '+esc(x.mode)+'</div><div class="mt">Exam Roll '+esc(x.roll)+'</div>'+(x.amt?'<div class="am">Cash Scholarship BDT '+tk(x.amt)+'</div>':'')+'</div>').join(''):'<p class="ceo">–</p>')+'</div>')}).concat(['<section class="sl"><div class="logo"><img src="assets/logo.png" alt="QEC Academy"></div><div class="org">Check Your Result Now</div><h2>medha.qecacademy.com<i>/login</i></h2><p class="bnh bn">এক্সাম রোল ও পিন দিয়ে লগইন করে ফলাফল দেখুন</p><p class="ceo">Log in with your Exam Roll and the PIN from your SMS. Congratulations to all!</p></section>'])}
 function build(mode){MODE=mode;const pre=mode==='pre';$('#deck').innerHTML=(pre?preSlides(INFO&&INFO.stats):postSlides(INFO&&INFO.top)).join('');
@@ -141,20 +143,22 @@ function build(mode){MODE=mode;const pre=mode==='pre';$('#deck').innerHTML=(pre?
 function go(i){cur=Math.max(0,Math.min(SL.length-1,i));SL.forEach((e,j)=>{const on=j===cur;if(e.classList.contains('stage'))e.classList.toggle('hide',!on);else e.classList.toggle('on',on)});
 $('#dots').innerHTML=SL.map((e,j)=>'<i'+(j===cur?' class="on"':'')+'></i>').join('');setTimeout(()=>{SL[cur].querySelectorAll('[data-w]').forEach(b=>b.style.width=b.dataset.w+'%')},150)}
 function setInfo(j){INFO=j;if(j.published){if(MODE!=='post'){$('#wh').textContent=j.pubMs?'Published on '+fmt(j.pubMs):'';$('#out').classList.add('hide');build('post')}return}
-const b=$('#go');if(!busy){b.disabled=!j.armed;b.classList.toggle('idle',!!j.armed);$('#wt').textContent=j.armed?'':'Getting ready… please wait a moment.'}
+const b=$('#go');if(!busy){const ok=REH()||!!j.armed;b.disabled=!ok;b.classList.toggle('idle',ok);$('#wt').textContent=REH()?'REHEARSAL: before 8:00 PM this button only shows a demo. Nothing is published.':(j.armed?'':'Getting ready… please wait a moment.')}
 if(MODE!=='pre'||(j.stats&&!$('#deck').dataset.st)){if(j.stats)$('#deck').dataset.st='1';build('pre')}}
 async function load(){const j=await call('ceoInfo');if(j.auth===false){kset('');KEY='';$('#nav').classList.add('hide');SL.forEach(e=>{e.classList.remove('on');if(e.classList.contains('stage'))e.classList.add('hide')});$('#sKey').classList.remove('hide');$('#ke').textContent=j.message||'Wrong key.';return}if(j.ok)setInfo(j)}
-function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(!busy&&!document.hidden&&MODE!=='post')load()},12000)}
-async function publish(){if(busy||!INFO||!INFO.armed)return;busy=true;const b=$('#go');b.disabled=true;b.classList.remove('idle');$('#bw').classList.add('busy');$('#wt').textContent='';
+function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(!busy&&!document.hidden&&MODE!=='post'&&!DEMO)load()},12000)}
+async function publish(){if(busy||!INFO)return;if(REH())return rehearse();if(!INFO.armed)return;busy=true;const b=$('#go');b.disabled=true;b.classList.remove('idle');$('#bw').classList.add('busy');$('#wt').textContent='';
 const t0=Date.now();let r=null;for(let k=0;k<4;k++){r=await call('ceoPublish',{},30000);if(r&&(r.ok||r.notReady||r.auth===false))break;await new Promise(z=>setTimeout(z,900+700*k))}
 const w=1900-(Date.now()-t0);if(w>0)await new Promise(z=>setTimeout(z,w));
 if(r&&r.ok){clearInterval(poll);INFO=Object.assign({},INFO,{published:true,pubMs:r.ms,top:r.top,stats:r.stats||INFO.stats});$('#wh').textContent='Published on '+fmt(r.ms||Date.now());$('#out').classList.add('hide');
 if(!r.top){const j=await call('ceoInfo');if(j.ok&&j.top)INFO.top=j.top}build('post');confetti();busy=false;return}
 busy=false;$('#bw').classList.remove('busy');$('#wt').textContent=r&&r.notReady?'Not ready yet. Please wait a moment.':'Please try once more.';load()}
+function rehearse(){DEMO=true;const S=k=>[1,2,3].map(m=>({m:m,name:'Position Holder '+m,ver:'BV',mode:'Online',roll:k+'XXXX',amt:[0,10000,6000,4000][m]}));const t={};[1,2,3,4,5].forEach(k=>t[k]=S(k));
+const keep=INFO;INFO=Object.assign({},INFO,{top:t});$('#wh').textContent='REHEARSAL · nothing was published · sample names';build('post');INFO=keep;confetti();$('#rh').classList.remove('hide')}
 function confetti(){const c=$('#cf');c.innerHTML='';const col=['#ffd27a','#f3ae3c','#ffffff','#ff9ec0','#8fe3c0','#b9a7ff'];
 for(let i=0;i<120;i++){const e=document.createElement('i');e.style.left=(Math.random()*100)+'vw';e.style.background=col[i%col.length];e.style.width=(6+Math.random()*7)+'px';e.style.height=(9+Math.random()*10)+'px';
 e.style.animationDuration=(3.2+Math.random()*3.4)+'s';e.style.animationDelay=(Math.random()*1.8)+'s';if(i%5===0)e.style.borderRadius='50%';c.appendChild(e)}setTimeout(()=>{c.innerHTML=''},9000)}
-$('#go').onclick=publish;$('#pv').onclick=()=>go(cur-1);$('#nx').onclick=()=>go(cur+1);
+$('#go').onclick=publish;$('#rhb').onclick=()=>{DEMO=false;$('#rh').classList.add('hide');$('#cf').innerHTML='';cur=0;MODE='';build('pre')};$('#pv').onclick=()=>go(cur-1);$('#nx').onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{if(!SL.length||e.target.tagName==='INPUT')return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
 $('#kf').onsubmit=async ev=>{ev.preventDefault();const v=$('#k').value.trim();if(!v)return;KEY=v;$('#kb').disabled=true;$('#kb').textContent='Checking…';$('#ke').textContent='';
 const j=await call('ceoInfo');$('#kb').disabled=false;$('#kb').textContent='Continue';if(j.auth===false||!j.ok){KEY='';$('#ke').textContent=j.auth===false?(j.message||'Wrong key.'):'No connection. Please try again.';return}
