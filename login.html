@@ -329,7 +329,7 @@ const hasM=r.total!==undefined&&r.total!==null&&!!CERTC&&CERTC.hideMarks===false
 const cel=r.cel&&r.cel.pos>=1?r.cel:null,tier=cel?(cel.pos===1?'gold':cel.pos===2?'silver':cel.pos===3?'bronze':'gold'):'';
 let st='';
 if(r.pass!==undefined)st+='<div class="rst '+(r.pass?'pass':'fail')+'"><div class="k">Result</div><div class="v">'+(r.pass?'Passed':'Failed')+'</div></div>';
-if(r.merit&&CERTC&&parseInt(r.merit,10)<=CERTC.meritThreshold)st+='<div class="rst merit"><div class="k">Merit Position</div><div class="v">'+esc(ordn(r.merit))+'</div><div class="k" style="margin-top:2px;opacity:.75">Class '+esc(r.cls)+'</div></div>';
+if(r.merit)st+='<div class="rst merit"><div class="k">Merit Position</div><div class="v">'+esc(ordn(r.merit))+'</div><div class="k" style="margin-top:2px;opacity:.75">Class '+esc(r.cls)+'</div></div>';
 if(r.sch)st+='<div class="rst sch"><div class="k">'+(r.sch.k==='cash'?'Cash Scholarship':'Scholarship')+'</div><div class="v"><small style="margin:0 2px 0 0">BDT</small>'+esc(r.sch.amt)+'</div></div>';
 if(hasM)st+='<div class="rst"><div class="k">Total Marks</div><div class="v">'+esc(r.total)+'<small>/ '+esc(tf)+'</small></div><div class="k" style="margin-top:2px;opacity:.75">'+esc(r.pct)+'%</div></div>';
 let fx='';if(cel){fx='<div class="cfx" aria-hidden="true">';for(let i=0;i<26;i++)fx+='<i style="left:'+((i*37)%100)+'%;animation-delay:'+((i%9)*0.22).toFixed(2)+'s;animation-duration:'+(2.6+(i%5)*0.35).toFixed(2)+'s"></i>';fx+='</div>'}
