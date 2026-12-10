@@ -30,3 +30,11 @@ This repository contains no personal information about students. The page sets n
 ## Maintainer
 
 Rifat Hasan - https://github.com/rhrbd
+
+## Certificates
+
+Students who passed can download a certificate from their dashboard, and staff can download all certificates as a ZIP from the admin panel (Results, Student credentials, Download Certificates).
+
+- `certificate/config.json` holds the settings: `enabled` (show the button to students), `meritThreshold` (merit position is written up to this position, everyone else gets the participation certificate), `issueDate` and the exam name in English and Bangla.
+- `certificate/cert.js` draws the certificate in the browser from the student's own result (nothing is stored), as an A4 landscape PDF.
+- `certificate/base.jpg`, `certificate/sig-coo.png` and `certificate/fonts/` are the template picture, the COO signature and the fonts.
