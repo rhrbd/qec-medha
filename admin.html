@@ -562,7 +562,8 @@ let nm=QECCert.fileName(rec);if(used[nm])nm=nm.replace(/\.pdf$/,'-'+(++used[nm])
 files.push({name:nm,blob:await QECCert.make(rec,cfg)});await new Promise(z=>setTimeout(z,0))}
 b.textContent='Packing the ZIP...';const z=await QECCert.zip(files);const u=URL.createObjectURL(z),a=document.createElement('a');a.href=u;a.download='Medha-2026-Certificates-'+(lab||'All')+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},8000);
 const mer=rows.filter(x=>{const m=parseInt(String(x[iM]).replace(/[^\d]/g,''),10);return m>0&&m<=cfg.meritThreshold}).length;
-msg($('#msgbox'),{ok:!bad.length,message:files.length+' certificates in the ZIP ('+mer+' merit, '+(files.length-mer)+' participation).'+(bad.length?' Skipped (missing name, roll or class): '+bad.join(', ')+'.':'')});
+const lst=credRows(),allP=CRED.rows.filter(x=>x[iS]==='Passed').length,oth={};lst.forEach(x=>{if(x[iS]!=='Passed'){const k=x[iS]||'No result';oth[k]=(oth[k]||0)+1}});
+msg($('#msgbox'),{ok:!bad.length,message:files.length+' certificates in the ZIP ('+mer+' merit, '+(files.length-mer)+' participation). This list has '+lst.length+' students: '+files.length+' Passed'+Object.keys(oth).map(k=>', '+oth[k]+' '+k).join('')+'. Passed in all classes: '+allP+(files.length<allP?' (set Class and Result filters to All to get every certificate).':'.')+(bad.length?' Skipped (missing name, roll or class): '+bad.join(', ')+'.':'')});
 }catch(e){msg($('#msgbox'),{ok:false,message:'Could not make the certificates: '+(e&&e.message||e)})}
 b.disabled=false;b.innerHTML=t}
 // ---------------- scholarship policy
