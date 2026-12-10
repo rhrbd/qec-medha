@@ -466,8 +466,8 @@ if(isAdm())ceoBox();if($('#pubon'))$('#pubon').onclick=()=>go($('#pubon'));if($(
 if($('#puboff'))$('#puboff').onclick=async()=>{if(!await sure('Hide the results from the students?','The dashboard stops showing results at once.'))return;const r=await call('publish',{on:0,sure:1},$('#puboff'));msg($('#msgbox'),r);pubCard()};
 const f=j.final;fr.innerHTML='<p class="note">A separate Google Sheet for management: one tab per class plus All Classes, logo, merit position, Pass / Fail, signature lines (Exam Controller, CEO). Updates itself every few minutes. Share that file with management.</p>'+
 (f&&f.url?'<a class="btn w alt" href="'+esc(f.url)+'" target="_blank" rel="noopener">Open the final result sheet</a><h3>Print-ready PDF</h3><div class="seg">'+f.pdfs.map(x=>'<a class="btn sm alt" style="text-decoration:none" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')+'</div>':'<p class="msg info">Not created yet.</p>')+
-'<h3>Official PDF (logo, header and signatures on every page)</h3><div class="seg">'+[1,2,3,4,5].map(c=>'<button class="btn sm" type="button" data-op="'+c+'">Class '+c+'</button>').join('')+'<button class="btn sm" type="button" data-op="0">All classes</button></div><p class="note">Opens the print window: choose <b>Save as PDF</b>, paper A4. Each page repeats the letterhead, the column titles and the signature lines.</p>'+(isEx()?'<button class="btn w alt" type="button" id="frgo">Rebuild it now</button>':'');
-fr.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>officialPdf(b.dataset.op,b));
+'<h3>Official PDF (logo, header and signatures on every page)</h3><div class="seg">'+[1,2,3,4,5].map(c=>'<button class="btn sm" type="button" data-op="'+c+'">Class '+c+'</button>').join('')+'<button class="btn sm" type="button" data-op="0">All classes</button></div><p class="note">Opens the print window: choose <b>Save as PDF</b>, paper A4. Each page repeats the letterhead, the column titles and the signature lines.</p>'+'<h3>Certificates (ZIP of PDFs)</h3><div class="seg">'+[1,2,3,4,5].map(c=>'<button class="btn sm" type="button" data-cc="'+c+'">Class '+c+'</button>').join('')+'<button class="btn sm" type="button" data-cc="0">All classes</button></div><p class="note">One certificate for every <b>Pass</b> in the published result (Withheld, Fail and Absent get none). Merit position is written up to the limit in the certificate settings, everyone else gets the participation certificate. The ZIP keeps one folder per class.</p>'+(isEx()?'<button class="btn w alt" type="button" id="frgo">Rebuild it now</button>':'');
+fr.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>officialPdf(b.dataset.op,b));fr.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>certZip(b.dataset.cc,b));
 if($('#frgo'))$('#frgo').onclick=async()=>{const r=await call('final',{sure:1},$('#frgo'));msg($('#msgbox'),r);pubCard()}}
 // ---------------- late window (never started)
 async function lateCard(){const el=$('#latebox');const j=await call('late');if(!j.ok){msg(el,j);return}
@@ -530,9 +530,8 @@ o.innerHTML='<div class="tw" style="margin-top:10px"><table><tr><th>Class</th><t
 '<div><label>Scholarship</label><select id="cfs"><option value="">All</option><option value="Cash">Cash</option><option value="Course">Course</option><option value="any">Any</option><option value="none">None</option></select></div></div>'+
 '<label>Search (Roll or name)</label><input id="cfq" placeholder="e.g. 30024 or Rafa" autocomplete="off">'+
 '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="crcsv" type="button">Download spreadsheet (CSV)</button><button class="btn alt" id="crpdf" type="button">Download PDF</button></div>'+
-'<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="crcert" type="button">Download Certificates (ZIP)</button></div><p class="note" id="crcertn">Makes one certificate PDF for every <b>Passed</b> student in the list above (use the Class filter to do one class at a time). Merit position and date come from the certificate settings.</p>'+
 '<p class="note" id="crn" style="margin-top:8px"></p><div id="crtab"></div>';
-['#cfc','#cfm','#cfr','#cfs'].forEach(s=>$(s).onchange=credDraw);$('#cfq').oninput=credDraw;$('#crcsv').onclick=credCsv;$('#crpdf').onclick=credPdf;$('#crcert').onclick=credCerts;credDraw();certNote()}
+['#cfc','#cfm','#cfr','#cfs'].forEach(s=>$(s).onchange=credDraw);$('#cfq').oninput=credDraw;$('#crcsv').onclick=credCsv;$('#crpdf').onclick=credPdf;credDraw()}
 function credRows(){if(!CRED)return [];const c=$('#cfc').value,m=$('#cfm').value,r=$('#cfr').value,s=$('#cfs').value,q=$('#cfq').value.trim().toLowerCase();
 return CRED.rows.filter(x=>(!c||x[0]===c)&&(!m||x[2]===m)&&(!r||(r==='?'?['Passed','Failed','Withheld','Absent'].indexOf(x[7])<0:x[7]===r))&&
 (!s||(s==='any'?!!x[9]:s==='none'?!x[9]:x[9].indexOf(s)===0))&&(!q||x[3].indexOf(q)>=0||x[5].toLowerCase().indexOf(q)>=0))}
@@ -548,24 +547,22 @@ function credPdf(){const rows=credRows();if(!rows.length){toast('Nothing to prin
 p.innerHTML='<div class="ph"><img src="assets/logo.png" alt=""><div><h1>'+esc(title)+'</h1><div class="sub">QEC Academy · Medha Onneshon 2026 · Login: '+esc(CRED.login)+' · '+rows.length+' students · CONFIDENTIAL</div></div></div><table><tr>'+CRED.heads.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><div class="foot">Printed '+esc(CRED.made)+' · QEC Academy · Keep PINs private</div>';
 const t=document.title;document.title=title.replace(/[^\w\- ]+/g,'');setTimeout(()=>{window.print();document.title=t},150)}
 // ---------------- certificates
-async function certNote(){const n=$('#crcertn');if(!n||!window.QECCert)return;try{const c=await QECCert.config();n.innerHTML='Makes one certificate PDF for every <b>Passed</b> student in the list above (use the Class filter to do one class at a time). Merit position is written for positions <b>1 to '+esc(c.meritThreshold)+'</b>; everyone else gets the participation certificate. Issue date: <b>'+esc(c.issueDate)+'</b>. Students see the download button on their dashboard: <b>'+(c.enabled?'ON':'OFF (not yet visible to students)')+'</b>. To change these, ask Claude.'}catch(e){}}
-async function credCerts(){if(!CRED)return;const b=$('#crcert');if(!window.QECCert){toast('The certificate maker did not load. Refresh the page.');return}
-const H=CRED.heads,fi=(re,fb)=>{const i=H.findIndex(h=>re.test(String(h)));return i>=0?i:fb},iC=fi(/^class$/i,0),iR=fi(/roll/i,3),iN=fi(/name/i,5),iS=fi(/^result$/i,7),iM=fi(/merit/i,-1);
-if(iM<0){msg($('#msgbox'),{ok:false,message:'The list has no Merit Position column, so certificates cannot be made. Columns: '+H.join(', ')});return}
-const rows=credRows().filter(x=>x[iS]==='Passed');if(!rows.length){toast('No Passed student in this list');return}
-const lab=credLabel().replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');const t=b.innerHTML;b.disabled=true;
-try{const cfg=await QECCert.config();await QECCert.preload();const files=[],bad=[],used={};
-for(let i=0;i<rows.length;i++){const x=rows[i];b.textContent='Making '+(i+1)+' of '+rows.length+'...';
-const rec={name:x[iN],roll:String(x[iR]).replace(/[^\d]/g,''),cls:String(x[iC]).replace(/[^\d]/g,''),merit:parseInt(String(x[iM]).replace(/[^\d]/g,''),10)||''};
-if(!rec.name||!rec.roll||!rec.cls){bad.push(String(x[iR]||'?'));continue}
-let nm=QECCert.fileName(rec);if(used[nm])nm=nm.replace(/\.pdf$/,'-'+(++used[nm])+'.pdf');else used[nm]=1;
-files.push({name:nm,blob:await QECCert.make(rec,cfg)});await new Promise(z=>setTimeout(z,0))}
-b.textContent='Packing the ZIP...';const z=await QECCert.zip(files);const u=URL.createObjectURL(z),a=document.createElement('a');a.href=u;a.download='Medha-2026-Certificates-'+(lab||'All')+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},8000);
-const mer=rows.filter(x=>{const m=parseInt(String(x[iM]).replace(/[^\d]/g,''),10);return m>0&&m<=cfg.meritThreshold}).length;
-const lst=credRows(),allP=CRED.rows.filter(x=>x[iS]==='Passed').length,oth={};lst.forEach(x=>{if(x[iS]!=='Passed'){const k=x[iS]||'No result';oth[k]=(oth[k]||0)+1}});
-msg($('#msgbox'),{ok:!bad.length,message:files.length+' certificates in the ZIP ('+mer+' merit, '+(files.length-mer)+' participation). This list has '+lst.length+' students: '+files.length+' Passed'+Object.keys(oth).map(k=>', '+oth[k]+' '+k).join('')+'. Passed in all classes: '+allP+(files.length<allP?' (set Class and Result filters to All to get every certificate).':'.')+(bad.length?' Skipped (missing name, roll or class): '+bad.join(', ')+'.':'')});
-}catch(e){msg($('#msgbox'),{ok:false,message:'Could not make the certificates: '+(e&&e.message||e)})}
-b.disabled=false;b.innerHTML=t}
+async function certZip(cls,btn){if(!window.QECCert){toast('The certificate maker did not load. Refresh the page.');return}
+const t=btn.innerHTML;document.querySelectorAll('[data-cc]').forEach(x=>x.disabled=true);
+try{const cfg=await QECCert.config();await QECCert.preload();const list=cls==='0'?[1,2,3,4,5]:[Number(cls)],files=[],bad=[],used={};let mer=0,tot=0,noMerit=0;
+for(const c of list){btn.textContent='Class '+c+': reading the result...';const j=await call('finalData',{cls:String(c)});if(!j.ok)throw new Error('Class '+c+': '+(j.message||'result sheet not available'));
+if(!j.published)throw new Error('Class '+c+' is not published yet.');const H=j.heads,iM=H.indexOf('Merit'),iR=H.indexOf('Exam Roll'),iN=H.indexOf('Student Name'),iS=H.indexOf('Result');if(iM<0||iR<0||iN<0||iS<0)throw new Error('Unexpected result columns: '+H.join(', '));
+const P=j.rows.filter(x=>x[iS]==='Pass');tot+=P.length;
+for(let i=0;i<P.length;i++){const x=P[i];btn.textContent='Class '+c+': '+(i+1)+' of '+P.length+'...';
+const rec={name:x[iN],roll:String(x[iR]).replace(/[^\d]/g,''),cls:String(c),merit:parseInt(String(x[iM]).replace(/[^\d]/g,''),10)||''};
+if(!rec.name||!rec.roll){bad.push(String(x[iR]||'?'));continue}
+if(rec.merit&&rec.merit<=cfg.meritThreshold)mer++;
+let nm=QECCert.fileName(rec);nm='Class '+c+'/'+nm;if(used[nm])nm=nm.replace(/\.pdf$/,'-'+(++used[nm])+'.pdf');else used[nm]=1;
+files.push({name:nm,blob:await QECCert.make(rec,cfg)});await new Promise(z=>setTimeout(z,0))}}
+btn.textContent='Packing the ZIP...';const z=await QECCert.zip(files),u=URL.createObjectURL(z),a=document.createElement('a');a.href=u;a.download='Medha-2026-Certificates-'+(cls==='0'?'All-Classes':'Class-'+cls)+'.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},8000);
+msg($('#msgbox'),{ok:!bad.length,message:files.length+' certificates in the ZIP ('+mer+' merit up to position '+cfg.meritThreshold+', '+(files.length-mer)+' participation). Taken from the published result of '+(cls==='0'?'all classes':'Class '+cls)+': '+tot+' Passed.'+(bad.length?' Skipped (missing name or roll): '+bad.join(', ')+'.':'')})}
+catch(e){msg($('#msgbox'),{ok:false,message:'Could not make the certificates: '+(e&&e.message||e)})}
+document.querySelectorAll('[data-cc]').forEach(x=>x.disabled=false);btn.innerHTML=t}
 // ---------------- scholarship policy
 let SCH=null,SW=null,SCLS=1;
 const SCH_TXTL=[['cashT','Cash: title (English)'],['cashTb','Cash: title (Bangla)'],['cashEn','Cash: message (English)'],['cashBn','Cash: message (Bangla)'],['courseT','Course: title (English)'],['courseTb','Course: title (Bangla)'],['courseEn','Course: message (English)'],['courseBn','Course: message (Bangla)'],['celEn','Congratulations line (English)'],['celBn','Congratulations line (Bangla)'],['failEn','Failed: reason (English)'],['failBn','Failed: reason (Bangla)']];
@@ -685,4 +682,4 @@ if(!ed)return;$('#stdf').onclick=()=>{Object.keys(j.def).forEach(k=>{const e=$('
 $('#stsv').onclick=async()=>{const site={};SITE_L.forEach(([g,list])=>list.forEach(([k])=>{const e=$('#st_'+k);if(e)site[k]=e.type==='checkbox'?(e.checked?1:0):e.value}));if(!await sure('Save the website texts?','Home page, login page and dashboard texts. Students see them within about 5 minutes.'))return;
 const r=await call('siteSet',{site:site,sure:1},$('#stsv'));msg($('#stmsg'),r);if(r.ok)toast('Saved')}}
 </script>
-<script src="certificate/cert.js?v=3" defer></script></body></html>
+<script src="certificate/cert.js?v=4" defer></script></body></html>
