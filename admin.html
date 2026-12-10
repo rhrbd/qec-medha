@@ -684,4 +684,4 @@ if(!ed)return;$('#stdf').onclick=()=>{Object.keys(j.def).forEach(k=>{const e=$('
 $('#stsv').onclick=async()=>{const site={};SITE_L.forEach(([g,list])=>list.forEach(([k])=>{const e=$('#st_'+k);if(e)site[k]=e.type==='checkbox'?(e.checked?1:0):e.value}));if(!await sure('Save the website texts?','Home page, login page and dashboard texts. Students see them within about 5 minutes.'))return;
 const r=await call('siteSet',{site:site,sure:1},$('#stsv'));msg($('#stmsg'),r);if(r.ok)toast('Saved')}}
 </script>
-<script src="certificate/cert.js?v=1" defer></script></body></html>
+<script src="certificate/cert.js?v=2" defer></script></body></html>

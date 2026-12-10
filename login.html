@@ -426,4 +426,4 @@ const keepForm=m=>{$('#dash').hidden=true;$('#dash').innerHTML='';$('#loginCard'
 // only a real 'wrong Roll / PIN' signs the student out; a slow network or a short lock keeps Roll + PIN filled in
 post({a:'login',roll:saved.roll,pin:saved.pin,ci:ci(),auto:1}).then(j=>{if(j&&j.ok){creds=saved;data=j;if(j.ex&&j.ex.now)skew=j.ex.now-Date.now();render();startPoll()}else if(j&&!j.locked&&/not correct|not active/i.test(j.message||'')){logout();showErr(j.message)}else keepForm((j&&j.message)||'Could not load your dashboard. Tap Log In to try again.')}).catch(()=>keepForm('Could not reach the server. Check the internet and tap Log In.'))}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&creds)doLogin(creds.roll,creds.pin,true)});
-</script><script src="certificate/cert.js?v=1" defer></script></body></html>
+</script><script src="certificate/cert.js?v=2" defer></script></body></html>

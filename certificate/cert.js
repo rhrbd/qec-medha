@@ -58,10 +58,10 @@
   function linesFor(rec, cfg) {
     var ex = cfg.examEn, bn = cfg.examBn, c = rec.cls;
     var exam = [[ex, B, INK], [' (', R, INK], [bn, BN, INK], [')', R, INK]];
+    var wish = [['QEC Academy is proud of this achievement and wishes continued success at every step ahead.', I, SOFT]];
     if (isMerit(rec, cfg)) return [[['In recognition of outstanding performance in the', R, INK]], exam,
-      [['organized by QEC Academy, securing the ', R, INK], [ordinal(rec.merit) + ' Merit Position', B, PURPLE], [' in Class ' + c + '.', R, INK]]];
-    return [[['In recognition of participating in and successfully passing the', R, INK]], exam, [['for Class ' + c + ', organized by QEC Academy.', R, INK]],
-      [['QEC Academy is proud of this achievement and wishes continued success at every step ahead.', I, SOFT]]];
+      [['organized by QEC Academy, securing the ', R, INK], [ordinal(rec.merit) + ' Merit Position', B, PURPLE], [' in Class ' + c + '.', R, INK]], wish];
+    return [[['In recognition of participating in and successfully passing the', R, INK]], exam, [['for Class ' + c + ', organized by QEC Academy.', R, INK]], wish];
   }
 
   function paint(ctx, a, rec, cfg) {
